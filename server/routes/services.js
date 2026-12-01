@@ -7,11 +7,6 @@ const { withId } = require('../utils/serialize');
 function clean(body = {}) {
   const title = typeof body.title === 'string' ? body.title.trim().slice(0, 120) : '';
   if (!title) throw new HttpError(400, 'Service title is required.');
-  const startingPrice = body.startingPrice === '' || body.startingPrice === null || body.startingPrice === undefined
-    ? null : Number(body.startingPrice);
-  if (startingPrice !== null && (!Number.isFinite(startingPrice) || startingPrice < 0 || startingPrice > 10000000)) {
-    throw new HttpError(400, 'Enter a valid starting price.');
-  }
   const packages = Array.isArray(body.packages) ? body.packages.slice(0, 20).map((item) => {
     const name = String(item?.name || '').trim().slice(0, 80);
     const price = Number(item?.price);
@@ -23,10 +18,7 @@ function clean(body = {}) {
   return {
     title,
     description: String(body.description || '').trim().slice(0, 1000),
-    startingPrice,
     packages,
-    deliveryTime: String(body.deliveryTime || '').trim().slice(0, 100),
-    inclusions: Array.isArray(body.inclusions) ? body.inclusions.slice(0, 20).map((x) => String(x).trim().slice(0, 160)).filter(Boolean) : [],
     isActive: typeof body.isActive === 'boolean' ? body.isActive : true,
     featured: Boolean(body.featured),
     order: Number.isFinite(Number(body.order)) ? Math.max(0, Math.min(9999, Math.round(Number(body.order)))) : 0,
