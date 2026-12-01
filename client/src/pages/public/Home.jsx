@@ -115,7 +115,7 @@ function FloatingPhotoshopTools() {
 
 function FeaturedImageGallery({ projects }) {
   const galleryRef = useRef(null);
-  const images = useMemo(() => {
+  const columns = useMemo(() => {
     const projectImages = projects.map((project) => {
       const uploaded = Array.isArray(project.images) ? project.images.map((item) => imageSrc(item)).filter(Boolean) : [];
       return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
@@ -127,7 +127,7 @@ function FeaturedImageGallery({ projects }) {
         if (list[imageIndex]) ordered.push({ src: list[imageIndex], project: projects[projectIndex], imageIndex });
       });
     }
-    return ordered;
+    return [0, 1, 2].map((columnIndex) => ordered.filter((_, index) => index % 3 === columnIndex));
   }, [projects]);
   useEffect(() => {
     const root = galleryRef.current;
@@ -136,20 +136,27 @@ function FeaturedImageGallery({ projects }) {
     if (typeof IntersectionObserver === 'undefined') { items.forEach((item) => item.classList.add('is-visible')); return undefined; }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } });
-    }, { threshold: 0.08, rootMargin: '0px 0px 60px 0px' });
+    }, { threshold: 0.04, rootMargin: '0px 0px 40px 0px' });
     items.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, [images]);
-  if (!images.length) return null;
+  }, [columns]);
+  if (!columns.some((column) => column.length)) return null;
   return (
     <div ref={galleryRef} className="featured-masonry-gallery">
-      {images.map((item, index) => (
-        <Link key={`${item.project.id}-${item.imageIndex}-${index}`} to={`/projects/${item.project.id}`} className={`featured-masonry-item featured-masonry-item-${index % 6}`} data-masonry-item style={{ '--masonry-index': index }} aria-label={`View ${item.project.title} project`}>
-          <img src={item.src} alt={`${item.project.title} — visual ${item.imageIndex + 1}`} loading={index < 4 ? 'eager' : 'lazy'} />
-          <span className="featured-masonry-shade" />
-          <span className="featured-masonry-category">{item.project.category || 'Selected work'}</span>
-          <span className="featured-masonry-meta"><span><strong>{item.project.title}</strong><small>{item.imageIndex > 0 ? `Visual ${item.imageIndex + 1}` : 'View project'}</small></span><span className="featured-masonry-arrow" aria-hidden="true">↗</span></span>
-        </Link>
+      {columns.map((items, columnIndex) => (
+        <div className="featured-masonry-column" key={columnIndex}>
+          {items.map((item, itemIndex) => {
+            const index = columnIndex + itemIndex * 3;
+            return (
+              <Link key={`${item.project.id}-${item.imageIndex}-${index}`} to={`/projects/${item.project.id}`} className="featured-masonry-item" data-masonry-item style={{ '--masonry-index': index }} aria-label={`View ${item.project.title} project`}>
+                <img src={item.src} alt={`${item.project.title} — visual ${item.imageIndex + 1}`} loading={index < 4 ? 'eager' : 'lazy'} />
+                <span className="featured-masonry-shade" />
+                <span className="featured-masonry-category">{item.project.category || 'Selected work'}</span>
+                <span className="featured-masonry-meta"><span><strong>{item.project.title}</strong><small>{item.imageIndex > 0 ? `Visual ${item.imageIndex + 1}` : 'View project'}</small></span><span className="featured-masonry-arrow" aria-hidden="true">↗</span></span>
+              </Link>
+            );
+          })}
+        </div>
       ))}
     </div>
   );
