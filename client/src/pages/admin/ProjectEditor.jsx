@@ -37,12 +37,14 @@ export default function ProjectEditor() {
   const { refresh } = useSite();
 
   const imageKeyRef = useRef(0);
+  const batchInputRef = useRef(null);
 
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(editing);
   const [loadError, setLoadError] = useState('');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [batchUploading, setBatchUploading] = useState(false);
 
   useDocumentTitle(editing ? 'Edit project' : 'New project');
 
@@ -142,6 +144,65 @@ export default function ProjectEditor() {
       ...f,
       images: [...f.images, createImageItem()],
     }));
+  }
+
+  // Upload several project images together while keeping single-image upload available.
+  async function handleBatchImages(e) {
+    const selected = Array.from(e.target.files || []);
+    e.target.value = '';
+
+    if (!selected.length) return;
+
+    const remaining = MAX_IMAGES - form.images.length;
+    if (remaining <= 0) {
+      toast.error(`You can add a maximum of ${MAX_IMAGES} images.`);
+      return;
+    }
+
+    const accepted = [];
+    const rejected = [];
+
+    selected.forEach((file) => {
+      if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+        rejected.push(`${file.name}: unsupported format`);
+      } else if (file.size > 5 * 1024 * 1024) {
+        rejected.push(`${file.name}: larger than 5 MB`);
+      } else if (accepted.length < remaining) {
+        accepted.push(file);
+      } else {
+        rejected.push(`${file.name}: image limit reached`);
+      }
+    });
+
+    if (rejected.length) {
+      toast.error(`${rejected.length} image(s) skipped. Use JPG, PNG, WEBP or GIF up to 5 MB each; maximum ${MAX_IMAGES} images.`);
+    }
+
+    if (!accepted.length) return;
+
+    setBatchUploading(true);
+    let uploadedCount = 0;
+
+    try {
+      for (const file of accepted) {
+        const uploaded = await staffApi.uploadImage(file, 'projects');
+        setForm((current) => ({
+          ...current,
+          images: [...current.images, createImageItem(uploaded)],
+        }));
+        uploadedCount += 1;
+      }
+
+      if (uploadedCount) {
+        toast.success(`${uploadedCount} image(s) uploaded successfully.`);
+      }
+    } catch (err) {
+      toast.error(uploadedCount
+        ? `${uploadedCount} image(s) uploaded. Remaining uploads stopped: ${errorMessage(err)}`
+        : errorMessage(err));
+    } finally {
+      setBatchUploading(false);
+    }
   }
 
   // Remove an empty uploader slot.
@@ -310,7 +371,7 @@ export default function ProjectEditor() {
               value={form.client}
               onChange={set('client')}
               maxLength={120}
-              placeholder="e.g. GlobalED"
+              placeholder="e.g. Name"
             />
           </Field>
 
@@ -375,19 +436,6 @@ export default function ProjectEditor() {
             />
           </Field>
 
-          <Field
-            label="Full project details (Optional)"
-            htmlFor="p-details"
-            help="Additional project information shown on the project detail page."
-          >
-            <Textarea
-              id="p-details"
-              rows={6}
-              value={form.details}
-              onChange={set('details')}
-              maxLength={5000}
-            />
-          </Field>
         </div>
 
         <aside className="space-y-6">
@@ -397,7 +445,7 @@ export default function ProjectEditor() {
               <div>
                 <h3 className="font-semibold">Project images</h3>
                 <p className="text-sm text-muted mt-1">
-                  Upload multiple images for this project.
+                  Select images together or upload them one by one.
                 </p>
               </div>
 
@@ -405,6 +453,25 @@ export default function ProjectEditor() {
                 {form.images.length}/{MAX_IMAGES}
               </span>
             </div>
+
+            <input
+              ref={batchInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              multiple
+              className="sr-only"
+              onChange={handleBatchImages}
+              aria-label="Select multiple project images"
+            />
+
+            <button
+              type="button"
+              className="btn-primary w-full"
+              onClick={() => batchInputRef.current?.click()}
+              disabled={batchUploading || form.images.length >= MAX_IMAGES}
+            >
+              {batchUploading ? 'Uploading selected images...' : '＋ Select multiple images'}
+            </button>
 
             {form.images.length === 0 && (
               <div className="rounded-xl border border-dashed border-line p-5 text-center">
@@ -488,9 +555,9 @@ export default function ProjectEditor() {
               type="button"
               className="btn-ghost w-full"
               onClick={addImage}
-              disabled={form.images.length >= MAX_IMAGES}
+              disabled={batchUploading || form.images.length >= MAX_IMAGES}
             >
-              + Add another image
+              + Add one image
             </button>
 
             <p className="text-xs text-muted">
@@ -537,7 +604,7 @@ export default function ProjectEditor() {
           <button
             type="submit"
             className="btn-primary w-full"
-            disabled={saving}
+            disabled={saving || batchUploading}
           >
             {saving
               ? 'Saving...'
