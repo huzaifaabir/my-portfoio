@@ -46,11 +46,11 @@ export default function ProjectsList() {
       )}
 
       {data && data.items.length > 0 && (
-        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
           {data.items.map((p) => (
-            <li key={p.id} className="card flex flex-col overflow-hidden p-0">
-              <div className="aspect-video bg-surface-2">
-                {imageSrc(p.image) ? <img src={imageSrc(p.image)} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl opacity-50">🎨</div>}
+            <li key={p.id} className="card flex h-full flex-col overflow-hidden p-0">
+              <div className="relative h-56 w-full shrink-0 overflow-hidden bg-surface-2">
+                {imageSrc(p.image) ? <img src={imageSrc(p.image)} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-3xl opacity-50">🎨</div>}
               </div>
               <div className="flex flex-1 flex-col gap-3 p-5">
                 <div className="flex flex-wrap gap-2">
