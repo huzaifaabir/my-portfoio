@@ -192,8 +192,8 @@ export default function Home() {
 
             <p className="hero-intro eyebrow mb-5">Independent Graphic Designer & Visual Storyteller</p>
 
-            <h1 className="hero-name-heading mt-2 max-w-[780px] text-5xl font-extrabold sm:text-7xl lg:text-[5.8rem] lg:leading-[1.02]">
-              <AnimatedName name={hero.name} />
+            <h1 className="hero-name-heading mt-2 w-full max-w-[780px] text-5xl font-extrabold sm:text-7xl lg:text-[5.8rem] lg:leading-[1.02]">
+              <AnimatedName name={hero.name?.trim() || "Huzaifa Abir"} />
             </h1>
 
             <p className="hero-title mt-5 max-w-xl text-2xl font-semibold leading-tight text-white sm:text-3xl">
@@ -321,7 +321,7 @@ export default function Home() {
             {featured.length > 0 && (
               <div className="project-mosaic mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
                 {featured.map((p, i) => (
-                  <Reveal key={p.id} delay={i * 90} className={i === 0 ? "lg:col-span-7" : "lg:col-span-5"}>
+                  <Reveal key={p.id} delay={i * 140} className={`project-scroll-reveal ${i === 0 ? "lg:col-span-7" : "lg:col-span-5"}`}>
                     <ProjectCard project={p} autoSlide />
                   </Reveal>
                 ))}
