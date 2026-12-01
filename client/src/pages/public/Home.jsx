@@ -174,6 +174,7 @@ function FeaturedImageGallery({ projects }) {
 export default function Home() {
   const { profile, loading, error, refresh } = useSite();
   const projects = useAsync(() => publicApi.projects(), []);
+  const serviceCatalog = useAsync(() => publicApi.services(), []);
 
   useDocumentTitle('');
 
@@ -213,7 +214,8 @@ export default function Home() {
     );
   }
 
-  const { hero, about, services = [] } = profile;
+  const { hero, about } = profile;
+  const services = serviceCatalog.data?.items || [];
   const heroImage = imageSrc(hero.image);
 
   return (
@@ -327,26 +329,58 @@ export default function Home() {
       {/* SERVICES */}
 
       {services.length > 0 && (
-        <section className="section">
-          <div className="container-x">
+        <section className="section home-services-section relative overflow-hidden">
+          <style>{`
+            .home-service-card{position:relative;display:flex;height:100%;min-height:245px;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));padding:25px;color:inherit;text-decoration:none;isolation:isolate;transition:transform .55s cubic-bezier(.16,1,.3,1),border-color .4s ease,background .4s ease,box-shadow .5s ease}
+            .home-service-card:before{content:"";position:absolute;inset:-1px;z-index:-1;opacity:0;background:radial-gradient(420px circle at var(--pointer-x,50%) var(--pointer-y,50%),rgba(236,67,130,.18),transparent 42%);transition:opacity .35s ease}
+            .home-service-card:after{content:"";position:absolute;top:0;left:-130%;width:70%;height:100%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.075),transparent);transform:skewX(-18deg)}
+            .home-service-card:hover{transform:translateY(-8px);border-color:rgba(236,67,130,.42);background:linear-gradient(145deg,rgba(236,67,130,.09),rgba(124,92,255,.045));box-shadow:0 24px 65px rgba(0,0,0,.25),0 0 35px rgba(236,67,130,.07)}
+            .home-service-card:hover:before{opacity:1}.home-service-card:hover:after{left:150%;transition:left .9s cubic-bezier(.16,1,.3,1)}
+            .home-service-symbol{display:grid;width:48px;height:48px;place-items:center;border:1px solid rgba(236,67,130,.24);border-radius:15px;background:linear-gradient(135deg,rgba(236,67,130,.16),rgba(124,92,255,.13));color:#ff8db8;font-size:22px;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .4s ease}
+            .home-service-card:hover .home-service-symbol{transform:rotate(-8deg) scale(1.08);box-shadow:0 0 25px rgba(236,67,130,.2)}
+            .home-service-index{position:absolute;top:22px;right:23px;color:rgba(255,255,255,.2);font-size:11px;letter-spacing:.16em}
+            .home-service-arrow{display:grid;width:32px;height:32px;place-items:center;border:1px solid rgba(255,255,255,.14);border-radius:50%;color:rgba(255,255,255,.8);transition:transform .35s ease,background .35s ease}
+            .home-service-card:hover .home-service-arrow{transform:translate(3px,-3px);background:rgba(236,67,130,.22)}
+            @media(prefers-reduced-motion:reduce){.home-service-card,.home-service-symbol,.home-service-arrow{transition:none!important}.home-service-card:hover{transform:none}.home-service-card:after{display:none}}
+          `}</style>
+          <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/4 h-80 w-80 rounded-full bg-accent/10 blur-[110px]" />
+          <div className="container-x relative">
             <Reveal>
-              <p className="eyebrow">What I do</p>
-              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Services</h2>
+              <div className="flex flex-wrap items-end justify-between gap-5">
+                <div>
+                  <p className="eyebrow">What I do / How I help</p>
+                  <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Services<span className="gradient-text">.</span></h2>
+                  <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base">Creative solutions designed to make your brand stand out.</p>
+                </div>
+                <span className="hidden items-center gap-2 pb-2 text-xs tracking-[.18em] text-muted sm:flex"><i className="h-2 w-2 animate-pulse rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]" /> AVAILABLE FOR PROJECTS</span>
+              </div>
             </Reveal>
 
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((s, i) => (
-                <Reveal key={s.title} delay={i * 80}>
-                  <div className="card card-hover h-full">
-                    <p className="text-3xl">{s.icon || '✦'}</p>
-                    <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
-                    {s.description && <p className="mt-2 text-sm text-muted">{s.description}</p>}
-                  </div>
-                </Reveal>
-              ))}
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {services.map((service, i) => {
+                const prices = (service.packages || []).map((pack) => Number(pack.price)).filter((price) => Number.isFinite(price) && price > 0);
+                const startingPrice = prices.length ? Math.min(...prices) : null;
+                return (
+                  <Reveal key={service.id || service.title} delay={i * 65}>
+                    <Link to="/services" className="home-service-card group">
+                      <span className="home-service-index">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+                      <span className="home-service-symbol" aria-hidden="true">{service.icon || ['✳', '◈', '✦', '▧', '✺'][i % 5]}</span>
+                      <h3 className="mt-7 text-xl font-semibold tracking-tight">{service.title}</h3>
+                      {service.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{service.description}</p>}
+                      <div className="mt-auto flex items-end justify-between gap-3 pt-7">
+                        <span className="flex flex-col gap-1">
+                          {startingPrice !== null ? <><small className="text-[10px] uppercase tracking-[.16em] text-muted">Starting from</small><strong className="text-lg font-semibold">৳{new Intl.NumberFormat('en-BD').format(startingPrice)}</strong></> : <small className="text-xs text-muted">Custom pricing</small>}
+                        </span>
+                        <span className="home-service-arrow" aria-hidden="true">↗</span>
+                      </div>
+                    </Link>
+                  </Reveal>
+                );
+              })}
             </div>
-            <div className="mt-8 text-center">
-              <Link to="/services" className="btn-ghost btn-sm">View services & pricing →</Link>
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+              <p className="text-xs text-muted">Hover over a service to explore. Select one to view packages.</p>
+              <Link to="/services" className="btn-ghost btn-sm">Explore all services & pricing <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
         </section>
