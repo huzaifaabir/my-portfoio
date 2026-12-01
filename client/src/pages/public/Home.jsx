@@ -116,13 +116,20 @@ function FloatingPhotoshopTools() {
 function FeaturedImageGallery({ projects }) {
   const galleryRef = useRef(null);
   const columns = useMemo(() => {
-    const images = projects.flatMap((project) => {
+    const projectImages = projects.map((project) => {
       const uploaded = Array.isArray(project.images)
         ? project.images.map((item) => imageSrc(item)).filter(Boolean)
         : [];
-      const list = uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
-      return list.map((src, index) => ({ src, project, index }));
+      return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
     });
+    // Show every project's first image before moving to their second images.
+    const images = [];
+    const maxImages = Math.max(0, ...projectImages.map((list) => list.length));
+    for (let imageIndex = 0; imageIndex < maxImages; imageIndex += 1) {
+      projectImages.forEach((list, projectIndex) => {
+        if (list[imageIndex]) images.push({ src: list[imageIndex], project: projects[projectIndex], index: imageIndex });
+      });
+    }
     return [0, 1, 2].map((column) => images.filter((_, index) => index % 3 === column));
   }, [projects]);
 
@@ -139,7 +146,7 @@ function FeaturedImageGallery({ projects }) {
         section.querySelectorAll('[data-parallax-column]').forEach((column) => {
           const speed = Number(column.dataset.speed || 1);
           const direction = Number(column.dataset.direction || -1);
-          const distance = (progress - 0.5) * 230 * speed * direction;
+          const distance = (progress - 0.5) * 360 * speed * direction;
           column.style.setProperty('--column-shift', `${distance.toFixed(2)}px`);
         });
       });
@@ -155,50 +162,26 @@ function FeaturedImageGallery({ projects }) {
   }, [columns]);
 
   if (!columns.some((column) => column.length)) return null;
-
   return (
     <div ref={galleryRef} className="featured-parallax-wall">
       <div className="featured-parallax-columns">
         {columns.map((items, columnIndex) => (
-          <div
-            key={columnIndex}
-            className={`featured-parallax-column featured-parallax-column-${columnIndex}`}
-            data-parallax-column
-            data-speed={columnIndex === 1 ? '1.35' : '1'}
-            data-direction={columnIndex === 1 ? '1' : '-1'}
-          >
-            <div className="featured-parallax-track">
+          <div key={columnIndex} className={`featured-parallax-column featured-parallax-column-${columnIndex}`} data-parallax-column data-speed={columnIndex === 1 ? '1.35' : '1'} data-direction={columnIndex === 1 ? '1' : '-1'}>
+            <div className={`featured-parallax-track featured-parallax-track-${columnIndex}`} style={{ '--track-duration': `${34 + columnIndex * 7}s` }}>
               {[...items, ...items].map((item, itemIndex) => (
-                <Link
-                  key={`${item.project.id}-${item.index}-${itemIndex}`}
-                  to={`/projects/${item.project.id}`}
-                  className="featured-parallax-image"
-                  aria-label={`View ${item.project.title} project`}
-                >
-                  <img
-                    src={item.src}
-                    alt={`${item.project.title} — visual ${item.index + 1}`}
-                    loading="lazy"
-                  />
-                  <span className="featured-parallax-caption">
-                    <strong>{item.project.title}</strong>
-                    <small>{item.project.category || 'Selected work'}</small>
-                  </span>
+                <Link key={`${item.project.id}-${item.index}-${itemIndex}`} to={`/projects/${item.project.id}`} className="featured-parallax-image" aria-label={`View ${item.project.title} project`}>
+                  <img src={item.src} alt={`${item.project.title} — visual ${item.index + 1}`} loading="lazy" />
+                  <span className="featured-parallax-caption"><strong>{item.project.title}</strong><small>{item.project.category || 'Selected work'}</small></span>
                 </Link>
               ))}
             </div>
           </div>
         ))}
       </div>
-      <div className="featured-parallax-center" aria-hidden="true">
-        <span>SELECTED WORK</span>
-        <i />
-        <span>CREATIVE VISUALS</span>
-      </div>
+      <div className="featured-parallax-center" aria-hidden="true"><span>SELECTED WORK</span><i /><span>CREATIVE VISUALS</span></div>
     </div>
   );
 }
-
 /* HOME PAGE */
 
 export default function Home() {

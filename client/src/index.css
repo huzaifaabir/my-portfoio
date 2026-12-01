@@ -1089,3 +1089,11 @@ body::after {
   .featured-parallax-column { transform: none !important; will-change: auto; }
   .featured-parallax-image img { transition: none; }
 }
+
+/* Featured wall: stagger projects first, then their additional images */
+.featured-parallax-track { animation: featured-wall-drift var(--track-duration, 38s) linear infinite; will-change: transform; }
+.featured-parallax-column-1 .featured-parallax-track { animation-direction: reverse; }
+.featured-parallax-column-2 .featured-parallax-track { animation-duration: calc(var(--track-duration, 38s) * 1.16); }
+@keyframes featured-wall-drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,-50%,0); } }
+.featured-parallax-column { transition: transform .18s linear; }
+@media (prefers-reduced-motion: reduce) { .featured-parallax-track { animation: none !important; transform: none !important; } }
