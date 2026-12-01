@@ -67,9 +67,9 @@ export default function Projects() {
             <EmptyState title="No matching projects" text="Try a different search or category." />
           )}
           {shown.length > 0 && (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="project-mosaic grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
               {shown.map((p, i) => (
-                <Reveal key={p.id} delay={(i % 3) * 80}><ProjectCard project={p} /></Reveal>
+                <Reveal key={p.id} delay={(i % 3) * 80} className={i % 5 === 0 ? "lg:col-span-7" : i % 5 === 1 ? "lg:col-span-5" : "lg:col-span-4"}><ProjectCard project={p} /></Reveal>
               ))}
             </div>
           )}

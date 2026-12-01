@@ -53,13 +53,13 @@ export default function ProjectCard({ project, autoSlide = false }) {
       : '';
 
   return (
-    <article className="project-card card card-hover group flex h-full flex-col overflow-hidden p-0">
+    <article className="project-card card card-hover group flex h-full flex-col overflow-hidden rounded-[1.6rem] border-white/[0.08] bg-[#11111a] p-0">
       <Link
         to={`/projects/${project.id}`}
         className="block"
         aria-label={`View project: ${project.title}`}
       >
-        <div className="project-card-media relative aspect-[4/3] overflow-hidden bg-surface-2">
+        <div className="project-card-media relative aspect-[5/4] overflow-hidden bg-surface-2">
           {src ? (
             <img
               src={src}
@@ -89,7 +89,7 @@ export default function ProjectCard({ project, autoSlide = false }) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2.5 p-5 sm:p-6">
+      <div className="flex flex-1 flex-col gap-2.5 p-6 sm:p-7">
         {project.category && (
           <p className="eyebrow text-[11px]">{project.category}</p>
         )}

@@ -165,7 +165,7 @@ export default function Home() {
 
       <section
         ref={heroRef}
-        className={`hero-section relative isolate overflow-hidden pt-32 sm:pt-40 ${heroVisible ? 'is-visible' : ''}`}
+        className={`hero-section hero-editorial relative isolate overflow-hidden pt-28 sm:pt-32 ${heroVisible ? 'is-visible' : ''}`}
       >
         <FloatingPhotoshopTools />
 
@@ -181,7 +181,7 @@ export default function Home() {
           style={{ background: 'radial-gradient(closest-side,var(--color-accent-2),transparent)' }}
         />
 
-        <div className="container-x grid items-center gap-14 pb-12 sm:pb-16 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="container-x relative z-[1] grid min-h-[680px] items-center gap-12 pb-20 pt-10 lg:grid-cols-[1.08fr_0.92fr]">
           <div className="relative z-[1]">
             {hero.badge && (
               <span className="hero-badge badge mb-6 gap-2 bg-white/5 text-text">
@@ -190,18 +190,18 @@ export default function Home() {
               </span>
             )}
 
-            <p className="hero-intro text-lg text-muted">Hi, I am</p>
+            <p className="hero-intro eyebrow mb-5">Independent Graphic Designer & Visual Storyteller</p>
 
-            <h1 className="hero-name-heading mt-2 text-5xl font-extrabold sm:text-6xl lg:text-7xl">
+            <h1 className="hero-name-heading mt-2 max-w-[780px] text-5xl font-extrabold sm:text-7xl lg:text-[5.8rem] lg:leading-[1.02]">
               <AnimatedName name={hero.name} />
             </h1>
 
-            <p className="hero-title mt-4 text-xl font-medium text-text/90 sm:text-2xl">
+            <p className="hero-title mt-5 max-w-xl text-2xl font-semibold leading-tight text-white sm:text-3xl">
               {hero.title}
             </p>
 
             {hero.tagline && (
-              <p className="hero-tagline mt-6 max-w-xl text-base text-muted sm:text-lg">
+              <p className="hero-tagline mt-6 max-w-lg text-base leading-8 text-muted sm:text-lg">
                 {hero.tagline}
               </p>
             )}
@@ -218,13 +218,13 @@ export default function Home() {
 
           {/* IMAGE + OUTER TRANSFORM FRAME */}
 
-          <div className="hero-image-container relative z-[1] mx-auto w-full max-w-md">
+          <div className="hero-image-container relative z-[1] mx-auto w-full max-w-[470px] lg:translate-x-4">
             <div
               aria-hidden="true"
               className="absolute -inset-4 rounded-[2rem] opacity-45 blur-2xl"
               style={{ background: 'linear-gradient(135deg,var(--color-accent),var(--color-accent-2))' }}
             />
-            <div className="hero-image-frame relative aspect-[4/5] overflow-hidden rounded-[1.75rem] border border-white/10 bg-surface shadow-2xl shadow-black/30">
+            <div className="hero-image-frame relative aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-white/10 bg-surface shadow-2xl shadow-black/30">
               {heroImage ? (
                 <img
                   src={heroImage}
@@ -319,9 +319,9 @@ export default function Home() {
             )}
 
             {featured.length > 0 && (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="project-mosaic mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
                 {featured.map((p, i) => (
-                  <Reveal key={p.id} delay={i * 90}>
+                  <Reveal key={p.id} delay={i * 90} className={i === 0 ? "lg:col-span-7" : "lg:col-span-5"}>
                     <ProjectCard project={p} autoSlide />
                   </Reveal>
                 ))}

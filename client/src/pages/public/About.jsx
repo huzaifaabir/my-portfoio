@@ -46,11 +46,11 @@ export default function About() {
 
       {/* About / Introduction */}
       <section className="container-x pb-16">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+        <div className="about-intro-grid grid gap-12 rounded-[2.5rem] border border-white/[0.07] bg-[#11111a] p-6 sm:p-10 lg:grid-cols-[.82fr_1.18fr] lg:items-center">
 
           {/* Profile Image */}
           <Reveal>
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[1.75rem] border border-line bg-surface">
+            <div className="about-portrait relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem] border border-line bg-surface">
 
               {photo ? (
                 <img
@@ -71,7 +71,7 @@ export default function About() {
           <Reveal delay={120}>
             <p className="eyebrow">About</p>
 
-            <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">
+            <h1 className="display-heading mt-3 text-5xl font-extrabold tracking-tight sm:text-6xl">
               {hero.name}
             </h1>
 
@@ -221,7 +221,7 @@ export default function About() {
               </h2>
             </Reveal>
 
-            <ol className="relative mt-12 space-y-10 border-l border-line pl-8">
+            <ol className="experience-timeline relative mt-12 grid gap-5 md:grid-cols-2">
 
               {experience.map((item, index) => {
                 const companyUrl =
@@ -233,12 +233,12 @@ export default function About() {
                     : '';
 
                 return (
-                  <li key={`${item.company}-${index}`} className="relative">
+                  <li key={`${item.company}-${index}`} className="relative rounded-2xl border border-white/[0.07] bg-white/[0.025] p-6">
 
                     <Reveal delay={index * 100}>
 
                       <span
-                        className="absolute -left-[37px] top-1.5 h-3 w-3 rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]"
+                        className="mb-4 block h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_14px_var(--color-accent)]"
                         aria-hidden="true"
                       />
 
