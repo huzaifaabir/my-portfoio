@@ -390,7 +390,15 @@ export default function PublicLayout() {
   }, []);
 
   return (
-    <div className="min-h-screen">
+    <div className="public-shell">
+      <div className="ambient-scene" aria-hidden="true">
+        <span className="ambient-orb ambient-orb-one" />
+        <span className="ambient-orb ambient-orb-two" />
+        <span className="ambient-orb ambient-orb-three" />
+        <span className="ambient-grid" />
+        <span className="ambient-grain" />
+        <span className="ambient-light-beam" />
+      </div>
       <SignatureCursor />
 
       <a
