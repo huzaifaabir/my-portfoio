@@ -111,43 +111,39 @@ function FloatingPhotoshopTools() {
   );
 }
 
-/* SCROLL-DRIVEN FEATURED IMAGE GALLERY */
+/* VERTICAL PARALLAX FEATURED IMAGE WALL */
 
 function FeaturedImageGallery({ projects }) {
   const galleryRef = useRef(null);
-
-  const images = useMemo(() => projects.flatMap((project) => {
-    const uploaded = Array.isArray(project.images)
-      ? project.images.map((item) => imageSrc(item)).filter(Boolean)
-      : [];
-    const list = uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
-    return list.map((src, index) => ({
-      src,
-      project,
-      imageIndex: index,
-      imageCount: list.length,
-    }));
-  }), [projects]);
+  const columns = useMemo(() => {
+    const images = projects.flatMap((project) => {
+      const uploaded = Array.isArray(project.images)
+        ? project.images.map((item) => imageSrc(item)).filter(Boolean)
+        : [];
+      const list = uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
+      return list.map((src, index) => ({ src, project, index }));
+    });
+    return [0, 1, 2].map((column) => images.filter((_, index) => index % 3 === column));
+  }, [projects]);
 
   useEffect(() => {
-    const root = galleryRef.current;
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
+    const section = galleryRef.current;
+    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const viewportCenter = window.innerHeight * 0.5;
-        root.querySelectorAll('[data-gallery-parallax]').forEach((item) => {
-          const rect = item.getBoundingClientRect();
-          const distance = (rect.top + rect.height * 0.5 - viewportCenter) / window.innerHeight;
-          const strength = Number(item.dataset.parallaxStrength || 1);
-          const shift = Math.max(-46, Math.min(46, distance * -34 * strength));
-          item.style.setProperty('--gallery-parallax-y', `${shift.toFixed(2)}px`);
+        const rect = section.getBoundingClientRect();
+        const travel = window.innerHeight + rect.height;
+        const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / travel));
+        section.querySelectorAll('[data-parallax-column]').forEach((column) => {
+          const speed = Number(column.dataset.speed || 1);
+          const direction = Number(column.dataset.direction || -1);
+          const distance = (progress - 0.5) * 230 * speed * direction;
+          column.style.setProperty('--column-shift', `${distance.toFixed(2)}px`);
         });
       });
     };
-
     update();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
@@ -156,38 +152,49 @@ function FeaturedImageGallery({ projects }) {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [images.length]);
+  }, [columns]);
 
-  if (!images.length) return null;
+  if (!columns.some((column) => column.length)) return null;
 
   return (
-    <div ref={galleryRef} className="featured-image-gallery">
-      {images.map((item, index) => {
-        const { project, src, imageIndex, imageCount } = item;
-        const shape = index % 7;
-        return (
-          <Link
-            key={`${project.id}-${imageIndex}-${index}`}
-            to={`/projects/${project.id}`}
-            className={`featured-artwork featured-artwork-${shape}`}
-            data-gallery-parallax
-            data-parallax-strength={shape % 2 === 0 ? '1.25' : '0.8'}
-            aria-label={`View ${project.title} project image ${imageIndex + 1}`}
+    <div ref={galleryRef} className="featured-parallax-wall">
+      <div className="featured-parallax-columns">
+        {columns.map((items, columnIndex) => (
+          <div
+            key={columnIndex}
+            className={`featured-parallax-column featured-parallax-column-${columnIndex}`}
+            data-parallax-column
+            data-speed={columnIndex === 1 ? '1.35' : '1'}
+            data-direction={columnIndex === 1 ? '1' : '-1'}
           >
-            <span className="featured-artwork-image-wrap">
-              <img src={src} alt={`${project.title} — image ${imageIndex + 1}`} loading="lazy" />
-              <span className="featured-artwork-shine" aria-hidden="true" />
-            </span>
-            <span className="featured-artwork-meta">
-              <span className="featured-artwork-title">{project.title}</span>
-              <span className="featured-artwork-category">{project.category || 'Selected work'}</span>
-            </span>
-            {imageCount > 1 && (
-              <span className="featured-artwork-index">{String(imageIndex + 1).padStart(2, '0')} / {String(imageCount).padStart(2, '0')}</span>
-            )}
-          </Link>
-        );
-      })}
+            <div className="featured-parallax-track">
+              {[...items, ...items].map((item, itemIndex) => (
+                <Link
+                  key={`${item.project.id}-${item.index}-${itemIndex}`}
+                  to={`/projects/${item.project.id}`}
+                  className="featured-parallax-image"
+                  aria-label={`View ${item.project.title} project`}
+                >
+                  <img
+                    src={item.src}
+                    alt={`${item.project.title} — visual ${item.index + 1}`}
+                    loading="lazy"
+                  />
+                  <span className="featured-parallax-caption">
+                    <strong>{item.project.title}</strong>
+                    <small>{item.project.category || 'Selected work'}</small>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="featured-parallax-center" aria-hidden="true">
+        <span>SELECTED WORK</span>
+        <i />
+        <span>CREATIVE VISUALS</span>
+      </div>
     </div>
   );
 }
