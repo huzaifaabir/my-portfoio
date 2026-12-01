@@ -445,7 +445,7 @@ export default function ProjectEditor() {
               <div>
                 <h3 className="font-semibold">Project images</h3>
                 <p className="text-sm text-muted mt-1">
-                  Select images together or upload them one by one.
+                  Add one or multiple images to this project.
                 </p>
               </div>
 
@@ -551,14 +551,6 @@ export default function ProjectEditor() {
               ))}
             </div>
 
-            <button
-              type="button"
-              className="btn-ghost w-full"
-              onClick={addImage}
-              disabled={batchUploading || form.images.length >= MAX_IMAGES}
-            >
-              + Add one image
-            </button>
 
             <p className="text-xs text-muted">
               The first image will be used as the main project image.
