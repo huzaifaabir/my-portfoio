@@ -115,70 +115,42 @@ function FloatingPhotoshopTools() {
 
 function FeaturedImageGallery({ projects }) {
   const galleryRef = useRef(null);
-  const columns = useMemo(() => {
+  const images = useMemo(() => {
     const projectImages = projects.map((project) => {
-      const uploaded = Array.isArray(project.images)
-        ? project.images.map((item) => imageSrc(item)).filter(Boolean)
-        : [];
+      const uploaded = Array.isArray(project.images) ? project.images.map((item) => imageSrc(item)).filter(Boolean) : [];
       return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
     });
-    // Show every project's first image before moving to their second images.
-    const images = [];
+    const ordered = [];
     const maxImages = Math.max(0, ...projectImages.map((list) => list.length));
     for (let imageIndex = 0; imageIndex < maxImages; imageIndex += 1) {
       projectImages.forEach((list, projectIndex) => {
-        if (list[imageIndex]) images.push({ src: list[imageIndex], project: projects[projectIndex], index: imageIndex });
+        if (list[imageIndex]) ordered.push({ src: list[imageIndex], project: projects[projectIndex], imageIndex });
       });
     }
-    return [0, 1, 2].map((column) => images.filter((_, index) => index % 3 === column));
+    return ordered;
   }, [projects]);
-
   useEffect(() => {
-    const section = galleryRef.current;
-    if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let frame = 0;
-    const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = section.getBoundingClientRect();
-        const travel = window.innerHeight + rect.height;
-        const progress = Math.max(0, Math.min(1, (window.innerHeight - rect.top) / travel));
-        section.querySelectorAll('[data-parallax-column]').forEach((column) => {
-          const speed = Number(column.dataset.speed || 1);
-          const direction = Number(column.dataset.direction || -1);
-          const distance = (progress - 0.5) * 360 * speed * direction;
-          column.style.setProperty('--column-shift', `${distance.toFixed(2)}px`);
-        });
-      });
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [columns]);
-
-  if (!columns.some((column) => column.length)) return null;
+    const root = galleryRef.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const items = root.querySelectorAll('[data-masonry-item]');
+    if (typeof IntersectionObserver === 'undefined') { items.forEach((item) => item.classList.add('is-visible')); return undefined; }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px 60px 0px' });
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [images]);
+  if (!images.length) return null;
   return (
-    <div ref={galleryRef} className="featured-parallax-wall">
-      <div className="featured-parallax-columns">
-        {columns.map((items, columnIndex) => (
-          <div key={columnIndex} className={`featured-parallax-column featured-parallax-column-${columnIndex}`} data-parallax-column data-speed={columnIndex === 1 ? '1.35' : '1'} data-direction={columnIndex === 1 ? '1' : '-1'}>
-            <div className={`featured-parallax-track featured-parallax-track-${columnIndex}`} style={{ '--track-duration': `${34 + columnIndex * 7}s` }}>
-              {[...items, ...items].map((item, itemIndex) => (
-                <Link key={`${item.project.id}-${item.index}-${itemIndex}`} to={`/projects/${item.project.id}`} className="featured-parallax-image" aria-label={`View ${item.project.title} project`}>
-                  <img src={item.src} alt={`${item.project.title} — visual ${item.index + 1}`} loading="lazy" />
-                  <span className="featured-parallax-caption"><strong>{item.project.title}</strong><small>{item.project.category || 'Selected work'}</small></span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="featured-parallax-center" aria-hidden="true"><span>SELECTED WORK</span><i /><span>CREATIVE VISUALS</span></div>
+    <div ref={galleryRef} className="featured-masonry-gallery">
+      {images.map((item, index) => (
+        <Link key={`${item.project.id}-${item.imageIndex}-${index}`} to={`/projects/${item.project.id}`} className={`featured-masonry-item featured-masonry-item-${index % 6}`} data-masonry-item style={{ '--masonry-index': index }} aria-label={`View ${item.project.title} project`}>
+          <img src={item.src} alt={`${item.project.title} — visual ${item.imageIndex + 1}`} loading={index < 4 ? 'eager' : 'lazy'} />
+          <span className="featured-masonry-shade" />
+          <span className="featured-masonry-category">{item.project.category || 'Selected work'}</span>
+          <span className="featured-masonry-meta"><span><strong>{item.project.title}</strong><small>{item.imageIndex > 0 ? `Visual ${item.imageIndex + 1}` : 'View project'}</small></span><span className="featured-masonry-arrow" aria-hidden="true">↗</span></span>
+        </Link>
+      ))}
     </div>
   );
 }
