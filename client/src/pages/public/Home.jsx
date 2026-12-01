@@ -113,25 +113,43 @@ function FloatingPhotoshopTools() {
 
 /* VERTICAL PARALLAX FEATURED IMAGE WALL */
 
+function FeaturedProjectCard({ project, index }) {
+  const images = useMemo(() => {
+    const uploaded = Array.isArray(project.images) ? project.images.map((item) => imageSrc(item)).filter(Boolean) : [];
+    return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
+  }, [project]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [aspectRatio, setAspectRatio] = useState('4 / 3');
+  useEffect(() => {
+    if (images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % images.length), 3000);
+    return () => window.clearInterval(timer);
+  }, [images]);
+  if (!images.length) return null;
+  return (
+    <Link to={`/projects/${project.id}`} className="featured-masonry-item" data-masonry-item style={{ '--masonry-index': index }} aria-label={`View ${project.title} project`}>
+      <span className="featured-masonry-image-stage" style={{ aspectRatio }}>
+        {images.map((src, imageIndex) => (
+          <img key={`${src}-${imageIndex}`} src={src} alt={`${project.title} — image ${imageIndex + 1}`} className={imageIndex === activeIndex ? 'is-active' : ''} loading={imageIndex < 2 ? 'eager' : 'lazy'} onLoad={(event) => { if (imageIndex === 0) setAspectRatio(`${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`); }} />
+        ))}
+      </span>
+      <span className="featured-masonry-shade" />
+      <span className="featured-masonry-category">{project.category || 'Selected work'}</span>
+      <span className="featured-masonry-meta"><span><strong>{project.title}</strong><small>{project.client || 'View project'}{images.length > 1 ? ` · ${String(activeIndex + 1).padStart(2, '0')} / ${String(images.length).padStart(2, '0')}` : ''}</small></span><span className="featured-masonry-arrow" aria-hidden="true">↗</span></span>
+      {images.length > 1 && <span className="featured-masonry-progress" aria-hidden="true"><i style={{ width: `${((activeIndex + 1) / images.length) * 100}%` }} /></span>}
+    </Link>
+  );
+}
+
 function FeaturedImageGallery({ projects }) {
   const galleryRef = useRef(null);
-  const columns = useMemo(() => {
-    const projectImages = projects.map((project) => {
-      const uploaded = Array.isArray(project.images) ? project.images.map((item) => imageSrc(item)).filter(Boolean) : [];
-      return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
-    });
-    const ordered = [];
-    const maxImages = Math.max(0, ...projectImages.map((list) => list.length));
-    for (let imageIndex = 0; imageIndex < maxImages; imageIndex += 1) {
-      projectImages.forEach((list, projectIndex) => {
-        if (list[imageIndex]) ordered.push({ src: list[imageIndex], project: projects[projectIndex], imageIndex });
-      });
-    }
-    return [0, 1, 2].map((columnIndex) => ordered.filter((_, index) => index % 3 === columnIndex));
-  }, [projects]);
+  const columns = useMemo(() => [0, 1, 2].map((columnIndex) => projects.filter((_, index) => index % 3 === columnIndex)), [projects]);
   useEffect(() => {
     const root = galleryRef.current;
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root?.querySelectorAll('[data-masonry-item]').forEach((item) => item.classList.add('is-visible'));
+      return undefined;
+    }
     const items = root.querySelectorAll('[data-masonry-item]');
     if (typeof IntersectionObserver === 'undefined') { items.forEach((item) => item.classList.add('is-visible')); return undefined; }
     const observer = new IntersectionObserver((entries) => {
@@ -139,23 +157,13 @@ function FeaturedImageGallery({ projects }) {
     }, { threshold: 0.04, rootMargin: '0px 0px 40px 0px' });
     items.forEach((item) => observer.observe(item));
     return () => observer.disconnect();
-  }, [columns]);
-  if (!columns.some((column) => column.length)) return null;
+  }, [projects]);
+  if (!projects.length) return null;
   return (
     <div ref={galleryRef} className="featured-masonry-gallery">
       {columns.map((items, columnIndex) => (
         <div className="featured-masonry-column" key={columnIndex}>
-          {items.map((item, itemIndex) => {
-            const index = columnIndex + itemIndex * 3;
-            return (
-              <Link key={`${item.project.id}-${item.imageIndex}-${index}`} to={`/projects/${item.project.id}`} className="featured-masonry-item" data-masonry-item style={{ '--masonry-index': index }} aria-label={`View ${item.project.title} project`}>
-                <img src={item.src} alt={`${item.project.title} — visual ${item.imageIndex + 1}`} loading={index < 4 ? 'eager' : 'lazy'} />
-                <span className="featured-masonry-shade" />
-                <span className="featured-masonry-category">{item.project.category || 'Selected work'}</span>
-                <span className="featured-masonry-meta"><span><strong>{item.project.title}</strong><small>{item.imageIndex > 0 ? `Visual ${item.imageIndex + 1}` : 'View project'}</small></span><span className="featured-masonry-arrow" aria-hidden="true">↗</span></span>
-              </Link>
-            );
-          })}
+          {items.map((project, itemIndex) => <FeaturedProjectCard key={project.id} project={project} index={columnIndex + itemIndex * 3} />)}
         </div>
       ))}
     </div>
