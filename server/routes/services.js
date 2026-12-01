@@ -18,7 +18,7 @@ function clean(body = {}) {
     if (!name || !Number.isFinite(price) || price < 0 || price > 10000000) {
       throw new HttpError(400, 'Each package needs a name and valid price.');
     }
-    return { name, price, description: String(item?.description || '').trim().slice(0, 500), features: Array.isArray(item?.features) ? item.features.slice(0, 20).map((x) => String(x).trim().slice(0, 160)).filter(Boolean) : [] };
+    return { name, price, features: Array.isArray(item?.features) ? item.features.slice(0, 20).map((x) => String(x).trim().slice(0, 160)).filter(Boolean) : [] };
   }) : [];
   return {
     title,
@@ -34,9 +34,9 @@ function clean(body = {}) {
 }
 
 const DEFAULT_SERVICES = [
-  { title: 'Logo Design', description: 'A distinctive logo crafted to represent your brand.', startingPrice: 2000, order: 0 },
+  { title: 'Logo Design', description: 'A distinctive logo crafted to represent your brand.', order: 0 },
   { title: 'Social Media Design', description: 'Professional social media creatives for your brand.', packages: [{ name: '3 Designs', price: 1000 }, { name: '5 Designs', price: 1500 }], order: 1 },
-  { title: 'A4 Flyer Design', description: 'A clean, impactful A4 flyer for promotions and announcements.', startingPrice: 500, order: 2 },
+  { title: 'A4 Flyer Design', description: 'A clean, impactful A4 flyer for promotions and announcements.', order: 2 },
   { title: 'Full Branding', description: 'A consistent visual identity for your business.', order: 3 },
   { title: 'Business Card Design', description: 'Professional business card design.', order: 4 },
   { title: 'Brochure Design', description: 'Informative brochure layouts for your brand.', order: 5 },

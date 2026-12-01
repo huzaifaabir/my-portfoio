@@ -17,7 +17,7 @@ export default function Services() {
 
   function order(service, pack) {
     if (!whatsapp) return;
-    const price = pack ? `৳${money(pack.price)}` : service.startingPrice !== null ? `৳${money(service.startingPrice)}+` : 'Price to be discussed';
+    const price = pack ? `৳${money(pack.price)}` : 'Price to be discussed';
     const message = [
       'Hello Huzaifa, I would like to place an order.',
       `Service: ${service.title}`,
@@ -55,20 +55,14 @@ export default function Services() {
                         {pack.name.toLowerCase() === 'premium' && <span className="absolute -top-3 right-4 rounded-full bg-accent px-3 py-1 text-[10px] font-bold tracking-[.16em] text-white">RECOMMENDED</span>}
                         <p className="text-xs font-bold tracking-[.2em] text-muted">{pack.name.toUpperCase()}</p>
                         <p className="mt-3 text-3xl font-extrabold tracking-tight text-white">৳{money(pack.price)}</p>
-                        {pack.description && <p className="mt-2 text-xs leading-relaxed text-muted">{pack.description}</p>}
+                        
                         {pack.features?.length > 0 && <ul className="mt-5 flex-1 space-y-3 text-sm text-muted">{pack.features.map((feature, i) => <li key={i} className="flex items-start gap-2.5"><span className="mt-0.5 text-accent">✓</span><span>{feature}</span></li>)}</ul>}
                         <button className="btn-primary btn-sm mt-6 w-full justify-center" onClick={() => order(service, pack)} disabled={!whatsapp}>Order {pack.name}</button>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-auto rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5">
-                    <p className="text-xs font-bold tracking-[.2em] text-muted">STARTING FROM</p>
-                    <p className="mt-2 text-3xl font-extrabold gradient-text">{service.startingPrice !== null ? `৳${money(service.startingPrice)}+` : 'Let’s discuss'}</p>
-                    {service.deliveryTime && <p className="mt-2 text-xs text-muted">Delivery: {service.deliveryTime}</p>}
-                    {service.inclusions?.length > 0 && <ul className="mt-4 space-y-2 text-sm text-muted">{service.inclusions.map((line) => <li key={line}>✓ {line}</li>)}</ul>}
-                    <button className="btn-primary btn-sm mt-5 w-full justify-center" onClick={() => order(service)} disabled={!whatsapp}>Order via WhatsApp</button>
-                  </div>
+                  <div className="mt-auto rounded-2xl border border-white/[0.09] bg-white/[0.025] p-5 text-sm text-muted">Packages for this service will be available soon.</div>
                 )}
                 {!whatsapp && <p className="mt-3 text-xs text-muted">WhatsApp number is not configured yet.</p>}
               </article>
