@@ -70,7 +70,7 @@ async function ensureDefaultServices() {
   for (const preset of packageDefaults) {
     const found = existing.find((item) => preset.match.test(item.title));
     if (found && !['BASIC', 'PREMIUM'].every((name) => (found.packages || []).some((pack) => String(pack.name).toUpperCase() === name))) {
-      await Service.updateOne({ _id: found._id }, { $set: { title: preset.title, packages: preset.packages, startingPrice: null } });
+      await Service.updateOne({ _id: found._id }, { $set: { title: preset.title, packages: preset.packages } });
     } else if (!found) {
       await Service.create({ title: preset.title, description: '', packages: preset.packages, isActive: true, featured: false, order: DEFAULT_SERVICES.length + packageDefaults.indexOf(preset) });
     }
