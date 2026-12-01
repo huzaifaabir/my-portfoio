@@ -35,7 +35,7 @@ export default function ServicesManager() {
   async function save(event) {
     event.preventDefault();
     setSaving(true);
-    const payload = { ...form, packages: form.packages.map(({ featuresText, ...pack }) => ({ ...pack, features: String(featuresText ?? (pack.features || []).join('\\n')).split('\\n').map((line) => line.trim()).filter(Boolean) })), startingPrice: form.startingPrice === '' ? null : Number(form.startingPrice), inclusions: form.inclusions.split('\n').map((line) => line.trim()).filter(Boolean) };
+    const payload = { ...form, packages: form.packages.map(({ featuresText, ...pack }) => ({ ...pack, features: String(featuresText ?? (pack.features || []).join('\n')).split('\n').map((line) => line.trim()).filter(Boolean) })), startingPrice: form.startingPrice === '' ? null : Number(form.startingPrice), inclusions: form.inclusions.split('\n').map((line) => line.trim()).filter(Boolean) };
     try {
       const saved = editing ? await staffApi.updateService(editing, payload) : await staffApi.createService(payload);
       setData((current) => {

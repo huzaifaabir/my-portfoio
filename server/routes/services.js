@@ -52,6 +52,37 @@ async function ensureDefaultServices() {
   if (!(await Service.exists())) {
     await Service.insertMany(DEFAULT_SERVICES);
   }
+  const packageDefaults = [
+    { match: /^logo design$/i, title: 'Logo Design', packages: [
+      { name: 'BASIC', price: 1500, features: ['1 Logo Concept', '2 Revisions', 'PNG & JPG', '3 Days Delivery'] },
+      { name: 'PREMIUM', price: 3500, features: ['2 Logo Concepts', '4 Revisions', 'AI, SVG, PNG & PDF', 'Mockup Presentation', 'Source File'] },
+    ] },
+    { match: /^web banner design$/i, title: 'Web Banner Design', packages: [
+      { name: 'BASIC', price: 600, features: ['1 Banner Design', '1 Revision', 'JPG / PNG'] },
+      { name: 'PREMIUM', price: 1200, features: ['2 Design Concepts', '3 Revisions', 'High Resolution', 'Source File'] },
+    ] },
+    { match: /^(social media design|social media post|social media post design)$/i, title: 'Social Media Post', packages: [
+      { name: 'BASIC', price: 500, features: ['1 Post Design', '1 Revision', 'JPG / PNG'] },
+      { name: 'PREMIUM', price: 900, features: ['2 Creative Concepts', '3 Revisions', 'Premium Composition', 'Source File'] },
+    ] },
+    { match: /^(a4 flyer design|flyer design)$/i, title: 'Flyer Design', packages: [
+      { name: 'BASIC', price: 700, features: ['Single-sided Design', '1 Revision', 'Print-ready PDF'] },
+      { name: 'PREMIUM', price: 1500, features: ['Double-sided Design', '3 Revisions', 'Print-ready PDF', 'Source File'] },
+    ] },
+    { match: /^poster design$/i, title: 'Poster Design', packages: [
+      { name: 'BASIC', price: 700, features: ['1 Poster Design', '1 Revision', 'JPG / PNG'] },
+      { name: 'PREMIUM', price: 1500, features: ['2 Design Concepts', '3 Revisions', 'Print-ready PDF', 'Source File'] },
+    ] },
+  ];
+  const existing = await Service.find().lean();
+  for (const preset of packageDefaults) {
+    const found = existing.find((item) => preset.match.test(item.title));
+    if (found && !['BASIC', 'PREMIUM'].every((name) => (found.packages || []).some((pack) => String(pack.name).toUpperCase() === name))) {
+      await Service.updateOne({ _id: found._id }, { $set: { title: preset.title, packages: preset.packages, startingPrice: null } });
+    } else if (!found) {
+      await Service.create({ title: preset.title, description: '', packages: preset.packages, isActive: true, featured: false, order: DEFAULT_SERVICES.length + packageDefaults.indexOf(preset) });
+    }
+  }
 }
 
 // Public active service catalogue
