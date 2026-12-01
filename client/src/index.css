@@ -672,3 +672,46 @@
 @media (prefers-reduced-motion: reduce) {
   .brand-marquee-track { animation: none; }
 }
+
+
+/* Refined portfolio surfaces */
+.project-card {
+  background: linear-gradient(155deg, rgba(255,255,255,.035), transparent 38%), var(--color-surface);
+}
+.project-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to top, rgba(8,8,14,.58), transparent);
+  transition: opacity .35s ease;
+}
+.project-card:hover .project-card-media::after {
+  opacity: 1;
+}
+.project-card-media img {
+  transition: transform .7s cubic-bezier(.2,.75,.25,1);
+}
+.project-card:hover .project-card-media img {
+  transform: scale(1.045);
+}
+.site-footer {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(236,67,130,.09), transparent 38%),
+    radial-gradient(ellipse at 88% 100%, rgba(124,92,255,.08), transparent 42%);
+}
+.service-card {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.025), transparent 48%),
+    var(--color-surface);
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-card-media::after,
+  .project-card-media img {
+    transition: none;
+  }
+  .project-card:hover .project-card-media img {
+    transform: none;
+  }
+}

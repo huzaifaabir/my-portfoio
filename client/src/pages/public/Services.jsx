@@ -32,9 +32,9 @@ export default function Services() {
     <div className="pt-28 sm:pt-32">
       <section className="container-x pb-20">
         <Reveal>
-          <p className="eyebrow">What I can do for you</p>
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Services & Pricing</h1>
-          <p className="mt-4 max-w-2xl text-muted">Choose a service or package to discuss your project and get started.</p>
+          <p className="eyebrow">CREATIVE SERVICES / PRICING</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl">Good design. <span className="gradient-text">Clear value.</span></h1>
+          <p className="mt-4 max-w-2xl text-muted">Thoughtful visual solutions for brands, businesses and ideas. Explore the services and choose a starting point for your next project.</p>
         </Reveal>
         {loading && <div className="pt-10"><PageLoader /></div>}
         {error && <div className="pt-10"><ErrorState message={error} onRetry={reload} /></div>}
@@ -42,7 +42,7 @@ export default function Services() {
         <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {items.map((service, index) => (
             <Reveal key={service.id} delay={index * 60}>
-              <article className="card card-hover flex h-full flex-col">
+              <article className="service-card card card-hover relative flex h-full flex-col overflow-hidden">
                 <div className="flex-1">
                   <h2 className="text-xl font-semibold">{service.title}</h2>
                   {service.description && <p className="mt-3 text-sm text-muted">{service.description}</p>}
@@ -51,7 +51,7 @@ export default function Services() {
                   {service.deliveryTime && <p className="mt-4 text-xs text-muted">Delivery: {service.deliveryTime}</p>}
                   {service.inclusions?.length > 0 && <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted">{service.inclusions.map((line) => <li key={line}>{line}</li>)}</ul>}
                 </div>
-                <div className="mt-6 flex flex-wrap gap-2">
+                <div className="mt-7 flex flex-wrap gap-2 border-t border-line pt-5">
                   {service.packages?.length > 0
                     ? service.packages.map((pack) => <button key={pack.name} className="btn-primary btn-sm" onClick={() => order(service, pack)} disabled={!whatsapp}>Order {pack.name}</button>)
                     : <button className="btn-primary btn-sm" onClick={() => order(service)} disabled={!whatsapp}>Order via WhatsApp</button>}

@@ -9,8 +9,8 @@ export default function Footer() {
   const socials = profile?.socials || [];
 
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="container-x flex flex-col gap-8 py-12 md:flex-row md:items-center md:justify-between">
+    <footer className="site-footer relative mt-24 overflow-hidden border-t border-white/[0.08]">
+      <div className="container-x relative grid gap-10 py-14 sm:py-16 md:grid-cols-[1.2fr_0.8fr] md:items-end">
         <div>
           <p className="text-lg font-semibold">
             {profile?.siteName || 'Designed By Huzaifa'}
@@ -23,13 +23,13 @@ export default function Footer() {
           )}
         </div>
 
-        <div className="flex flex-col gap-4 md:items-end">
+        <div className="flex flex-col gap-5 md:items-end">
           {socials.length > 0 && (
             <SocialLinks socials={socials} />
           )}
 
           <nav
-            className="flex gap-5 text-sm text-muted"
+            className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted"
             aria-label="Footer navigation"
           >
             <Link to="/projects" className="hover:text-white">

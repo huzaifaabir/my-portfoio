@@ -26,14 +26,14 @@ export default function Projects() {
 
   return (
     <div className="pt-28 sm:pt-32">
-      <section className="container-x">
+      <section className="container-x pb-10">
         <Reveal>
-          <p className="eyebrow">Portfolio</p>
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Selected work</h1>
-          <p className="mt-4 max-w-2xl text-muted">A collection of posters, social media creatives and visual identity projects.</p>
+          <p className="eyebrow">THE PORTFOLIO / SELECTED WORK</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl">Ideas made <span className="gradient-text">visible.</span></h1>
+          <p className="mt-4 max-w-2xl text-muted">A selection of posters, social media creatives and visual identity projects — made to communicate clearly and stand out.</p>
         </Reveal>
 
-        <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
             {categories.map((c) => (
               <button
@@ -57,7 +57,7 @@ export default function Projects() {
           />
         </div>
 
-        <div className="mt-12 pb-12">
+        <div className="mt-10 pb-12">
           {loading && <SkeletonCards count={6} />}
           {error && <ErrorState message={error} onRetry={reload} />}
           {!loading && !error && items.length === 0 && (

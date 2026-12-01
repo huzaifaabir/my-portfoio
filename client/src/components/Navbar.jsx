@@ -96,7 +96,7 @@ export default function Navbar() {
         }`}
       >
         <nav
-          className="container-x flex h-16 items-center justify-between"
+          className="container-x flex h-[76px] items-center justify-between"
           aria-label="Main navigation"
         >
           {/* Logo + Website Name */}
@@ -117,7 +117,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.035] p-1 backdrop-blur-lg md:flex">
             {LINKS.map((l) => (
               <li key={l.to}>
                 <NavLink
@@ -177,7 +177,7 @@ export default function Navbar() {
             {/* Mobile Menu Button */}
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-xl border border-line md:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] transition hover:border-accent/40 hover:bg-white/[0.07] md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
@@ -208,7 +208,7 @@ export default function Navbar() {
         {open && (
           <div
             id="mobile-menu"
-            className="border-t border-line bg-bg/95 backdrop-blur-xl md:hidden"
+            className="border-t border-white/[0.07] bg-bg/95 shadow-2xl shadow-black/30 backdrop-blur-2xl md:hidden"
           >
             <ul className="container-x flex flex-col gap-1 py-4">
               {LINKS.map((l) => (
