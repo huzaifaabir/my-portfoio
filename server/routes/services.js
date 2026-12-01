@@ -18,7 +18,7 @@ function clean(body = {}) {
     if (!name || !Number.isFinite(price) || price < 0 || price > 10000000) {
       throw new HttpError(400, 'Each package needs a name and valid price.');
     }
-    return { name, price, description: String(item?.description || '').trim().slice(0, 500) };
+    return { name, price, description: String(item?.description || '').trim().slice(0, 500), features: Array.isArray(item?.features) ? item.features.slice(0, 20).map((x) => String(x).trim().slice(0, 160)).filter(Boolean) : [] };
   }) : [];
   return {
     title,

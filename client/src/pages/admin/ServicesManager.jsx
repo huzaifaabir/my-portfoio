@@ -26,7 +26,7 @@ export default function ServicesManager() {
 
   function edit(item) {
     setEditing(item.id);
-    setForm({ ...item, startingPrice: item.startingPrice ?? '', inclusions: (item.inclusions || []).join('\n'), packages: item.packages || [] });
+    setForm({ ...item, startingPrice: item.startingPrice ?? '', inclusions: (item.inclusions || []).join('\n'), packages: (item.packages || []).map((pack) => ({ ...pack, featuresText: (pack.features || []).join('\n') })) });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -35,7 +35,7 @@ export default function ServicesManager() {
   async function save(event) {
     event.preventDefault();
     setSaving(true);
-    const payload = { ...form, startingPrice: form.startingPrice === '' ? null : Number(form.startingPrice), inclusions: form.inclusions.split('\n').map((line) => line.trim()).filter(Boolean) };
+    const payload = { ...form, packages: form.packages.map(({ featuresText, ...pack }) => ({ ...pack, features: String(featuresText ?? (pack.features || []).join('\\n')).split('\\n').map((line) => line.trim()).filter(Boolean) })), startingPrice: form.startingPrice === '' ? null : Number(form.startingPrice), inclusions: form.inclusions.split('\n').map((line) => line.trim()).filter(Boolean) };
     try {
       const saved = editing ? await staffApi.updateService(editing, payload) : await staffApi.createService(payload);
       setData((current) => {
@@ -79,10 +79,10 @@ export default function ServicesManager() {
         </div>
         <div className="space-y-3 rounded-xl border border-line p-4">
           <div className="flex items-center justify-between gap-3"><h3 className="font-semibold">Packages</h3><button type="button" className="btn-ghost btn-sm" onClick={() => set('packages', [...form.packages, { name: '', price: '', description: '' }])}>+ Add package</button></div>
-          {form.packages.map((pack, index) => <div key={index} className="grid gap-3 rounded-lg bg-surface-2 p-3 md:grid-cols-[1fr_140px_1fr_auto]">
+          {form.packages.map((pack, index) => <div key={index} className="grid gap-3 rounded-lg bg-surface-2 p-3 md:grid-cols-[1fr_120px_1.3fr_auto]">
             <Input placeholder="Package name" value={pack.name} onChange={(e) => packageChange(index, 'name', e.target.value)} />
             <Input type="number" min="0" placeholder="Price ৳" value={pack.price} onChange={(e) => packageChange(index, 'price', e.target.value)} />
-            <Input placeholder="Short description (optional)" value={pack.description} onChange={(e) => packageChange(index, 'description', e.target.value)} />
+            <div className="space-y-2"><Input placeholder="Short description (optional)" value={pack.description} onChange={(e) => packageChange(index, 'description', e.target.value)} /><Textarea rows={3} placeholder="Package features (one per line)" value={pack.featuresText ?? (pack.features || []).join('\n')} onChange={(e) => packageChange(index, 'featuresText', e.target.value)} /></div>
             <button type="button" className="btn-ghost btn-sm text-danger" onClick={() => set('packages', form.packages.filter((_, i) => i !== index))}>Remove</button>
           </div>)}
         </div>
