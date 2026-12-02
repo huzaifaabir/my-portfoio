@@ -170,12 +170,23 @@ const sections = {
           );
         }
 
+        const startDate = str(e?.startDate, 10);
+        const endDate = str(e?.endDate, 10);
+        const validDate = (value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00`));
+
+        if (!validDate(startDate) || !validDate(endDate)) {
+          throw new HttpError(400, 'Experience dates must be valid dates.');
+        }
+        if (startDate && endDate && endDate < startDate) {
+          throw new HttpError(400, 'End date cannot be earlier than start date.');
+        }
+
         return {
           company: str(e?.company, 120),
           companyUrl,
           role: str(e?.role, 120),
-          startDate: str(e?.startDate, 10),
-          endDate: str(e?.endDate, 10),
+          startDate,
+          endDate,
           startYear: str(e?.startYear, 10),
           endYear: str(e?.endYear, 20) || 'Present',
           description: str(e?.description, 600),
