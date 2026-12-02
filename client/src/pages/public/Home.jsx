@@ -327,7 +327,7 @@ export default function Home() {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
               <div>
                 <p className="eyebrow">Behind the visuals</p>
-                <h2 className="mt-3 text-3xl font-bold sm:text-4xl">A little motion. <span className="gradient-text">A lot of imagination.</span></h2>
+                <h2 className="mt-3 text-3xl font-bold sm:text-4xl">A little motion. <span className="font-script text-[1.35em] align-[-0.08em]">A lot of imagination.</span></h2>
                 <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base">A glimpse into my creative world, where ideas turn into visuals.</p>
               </div>
               <span className="home-showreel-topline mb-1">Creative showreel</span>
@@ -361,7 +361,7 @@ export default function Home() {
             <Reveal>
               <p className="eyebrow">About me</p>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
-                Design that works as hard as your message.
+                Design that works as hard as your <span className="font-script text-[1.35em] align-[-0.08em]">message.</span>
               </h2>
               <p className="mt-5 whitespace-pre-line text-muted">{about.bio}</p>
               <Link to="/about" className="btn-ghost mt-8">Read more about me →</Link>
@@ -480,7 +480,7 @@ export default function Home() {
                 style={{ background: 'radial-gradient(60% 80% at 50% 0%,var(--color-accent),transparent)' }}
               />
 
-              <h2 className="relative text-3xl font-bold sm:text-4xl">Have a project in mind?</h2>
+              <h2 className="relative text-3xl font-bold sm:text-4xl">Have a <span className="font-script text-[1.4em] align-[-0.08em]">project</span> in mind?</h2>
               <p className="relative mx-auto mt-4 max-w-xl text-muted">
                 Tell me about your idea, timeline and goals, and I will get back to you soon.
               </p>
