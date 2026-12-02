@@ -28,8 +28,8 @@ export default function Projects() {
     <div className="pt-28 sm:pt-32">
       <section className="container-x pb-10">
         <Reveal>
-          <p className="eyebrow">THE PORTFOLIO / SELECTED WORK</p>
-          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl">Ideas made <span className="gradient-text">visible.</span></h1>
+          <p className="eyebrow"><span className="font-script mr-2 text-3xl normal-case tracking-normal">A visual story</span> / SELECTED WORK</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-6xl">Ideas made <span className="gradient-text">visible.</span> <span className="font-script ml-1 text-5xl font-normal text-[#ff8db8]">Beautifully.</span></h1>
           <p className="mt-4 max-w-2xl text-muted">A selection of posters, social media creatives and visual identity projects — made to communicate clearly and stand out.</p>
         </Reveal>
 
