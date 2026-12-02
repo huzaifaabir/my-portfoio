@@ -1126,3 +1126,14 @@ body::after {
 
 /* Selective handwritten display accent */
 .font-script{font-family:"Great Vibes",cursive;font-weight:400;letter-spacing:0;line-height:1.05;display:inline-block;color:#ff8db8;text-shadow:0 8px 30px rgba(236,67,130,.18)}
+
+/* PUBLIC PAGE TRANSITIONS — shared across every public route */
+.public-main{position:relative;isolation:isolate}
+.public-route-transition{min-height:45vh;animation:public-route-enter .75s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 0}
+@keyframes public-route-enter{
+  from{opacity:0;transform:translate3d(0,16px,0);filter:blur(5px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .public-route-transition{animation:none;filter:none;transform:none}
+}
