@@ -32,8 +32,8 @@ export default function Services() {
     <div className="pt-28 sm:pt-32">
       <section className="container-x pb-20">
         <Reveal>
-          <p className="eyebrow">CREATIVE SERVICES / PRICING</p>
-          <h1 className="display-heading mt-3 max-w-4xl text-5xl font-extrabold tracking-tight sm:text-7xl">Good design.<br/><span className="gradient-text">Clear value.</span></h1>
+          <p className="eyebrow"><span className="font-script mr-2 text-3xl normal-case tracking-normal">Made with purpose</span> / CREATIVE SERVICES</p>
+          <h1 className="display-heading mt-3 max-w-4xl text-5xl font-extrabold tracking-tight sm:text-7xl">Good design.<br/><span className="gradient-text">Clear value.</span> <span className="font-script ml-1 text-5xl font-normal text-[#ff8db8] sm:text-6xl">Always.</span></h1>
           <p className="mt-4 max-w-2xl text-muted">Thoughtful visual solutions for brands, businesses and ideas. Choose the package that fits your project.</p>
         </Reveal>
         {loading && <div className="pt-10"><PageLoader /></div>}
