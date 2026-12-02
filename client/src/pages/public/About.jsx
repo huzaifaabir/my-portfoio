@@ -69,12 +69,11 @@ export default function About() {
 
           {/* Profile Information */}
           <Reveal delay={120}>
-            <p className="eyebrow"><span className="font-script mr-2 text-3xl normal-case tracking-normal">Hello,</span> About</p>
+            <p className="eyebrow">About</p>
 
             <h1 className="display-heading mt-3 text-5xl font-extrabold tracking-tight sm:text-6xl">
               {hero.name}
             </h1>
-            <p className="font-script mt-1 text-4xl sm:text-5xl">A little about me</p>
 
             <p className="mt-2 text-lg text-accent-2">
               {hero.title}
@@ -143,7 +142,7 @@ export default function About() {
               <p className="eyebrow">Skills</p>
 
               <h2 className="mt-3 text-3xl font-bold">
-                Tools & <span className="font-script text-5xl font-normal text-[#ff8db8]">expertise</span>
+                Tools & <span className="font-script gradient-text text-5xl font-normal">expertise</span>
               </h2>
 
               <div className="mt-8 space-y-6">
@@ -218,7 +217,7 @@ export default function About() {
               <p className="eyebrow">Experience</p>
 
               <h2 className="mt-3 text-3xl font-bold">
-                Where I have <span className="font-script text-5xl font-normal text-[#ff8db8]">grown</span>
+                Where I have <span className="font-script gradient-text text-5xl font-normal">worked</span>
               </h2>
             </Reveal>
 
@@ -303,13 +302,10 @@ export default function About() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-10 h-80 w-80 rounded-full bg-accent-2/10 blur-[110px]" />
           <div className="container-x relative">
             <Reveal>
-              <p className="eyebrow">What I bring to the table</p>
+              <p className="eyebrow">Services</p>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
-                Creative ways to <span className="font-script text-5xl font-normal text-[#ff8db8] sm:text-6xl">make an impact.</span>
+                How I can <span className="font-script gradient-text text-5xl font-normal sm:text-6xl">help</span>
               </h2>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-muted sm:text-base">
-                From a strong first impression to consistent brand communication, I create visuals that help ideas connect with people.
-              </p>
             </Reveal>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {services.map((service, index) => (
@@ -320,7 +316,7 @@ export default function About() {
                     <h3 className="mt-6 text-lg font-semibold tracking-tight">{service.title}</h3>
                     {service.description && <p className="mt-2 text-sm leading-6 text-muted">{service.description}</p>}
                     <div className="mt-7 flex items-center gap-2 text-xs font-semibold tracking-wide text-accent">
-                      <span>Explore service</span><span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+                      <span>View service</span><span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
                     </div>
                   </article>
                 </Reveal>
