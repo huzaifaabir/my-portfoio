@@ -314,10 +314,10 @@ export default function Home() {
         <style>{`
           .home-showreel-frame{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:#08080d;box-shadow:0 30px 90px rgba(0,0,0,.35)}
           .home-showreel-frame:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(236,67,130,.16),transparent 35%,transparent 70%,rgba(124,92,255,.13))}
-          .home-showreel-video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#08080d}
+          .home-showreel-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#08080d}
           .home-showreel-topline{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.56);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
           .home-showreel-topline:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 14px var(--color-accent)}
-          @media(max-width:640px){.home-showreel-frame{border-radius:18px}.home-showreel-video{aspect-ratio:4/3}}
+          @media(max-width:640px){.home-showreel-frame{border-radius:18px}.home-showreel-video{aspect-ratio:16/9;object-fit:contain}}
           @media(prefers-reduced-motion:reduce){.home-showreel-video{animation:none}}
         `}</style>
         <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/3 h-80 w-80 rounded-full bg-accent/10 blur-[120px]" />
