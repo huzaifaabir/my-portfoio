@@ -45,6 +45,21 @@ export default function About() {
 
   const ungrouped = skills.filter((skill) => !skill.category);
 
+  const sortedExperience = [...experience].sort((a, b) => {
+    const dateValue = (item) => {
+      const date = item.startDate || (item.startYear ? `${item.startYear}-01-01` : '');
+      const timestamp = date ? Date.parse(`${date}T00:00:00`) : 0;
+      return Number.isFinite(timestamp) ? timestamp : 0;
+    };
+    return dateValue(b) - dateValue(a);
+  });
+
+  const formatExperienceDate = (value) => {
+    if (!value) return '';
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  };
+
   return (
     <div className="pt-28 sm:pt-32">
 
@@ -227,7 +242,7 @@ export default function About() {
 
             <ol className="experience-timeline relative mt-12 grid gap-5 md:grid-cols-2">
 
-              {experience.map((item, index) => {
+              {sortedExperience.map((item, index) => {
                 const companyUrl =
                   typeof item.companyUrl === 'string' &&
                   /^https?:\/\/[^\s]+$/i.test(
@@ -247,9 +262,9 @@ export default function About() {
                       />
 
                       <p className="text-sm font-medium text-accent">
-                        {[item.startYear, item.endYear]
-                          .filter(Boolean)
-                          .join(' – ')}
+                        {item.startDate || item.endDate
+                          ? `${formatExperienceDate(item.startDate)} – ${item.endDate ? formatExperienceDate(item.endDate) : 'Present'}`
+                          : [item.startYear, item.endYear].filter(Boolean).join(' – ')}
                       </p>
 
                       <h3 className="mt-1 text-xl font-semibold">
