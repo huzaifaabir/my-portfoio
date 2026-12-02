@@ -325,11 +325,6 @@ export default function About() {
               ))}
             </div>
             {servicesLoading && <p className="mt-6 text-center text-sm text-muted">Loading services…</p>}
-            <div className="mt-9 flex justify-center">
-              <Link to="/services" className="btn-primary inline-flex items-center gap-3">
-                View Pricing <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
           </div>
         </section>
       )}
