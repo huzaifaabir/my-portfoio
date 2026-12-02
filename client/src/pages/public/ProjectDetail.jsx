@@ -173,6 +173,7 @@ export default function ProjectDetail() {
             <h1 className="mt-3 text-4xl font-extrabold">
               {project.title}
             </h1>
+            <p className="font-script mt-1 text-3xl text-[#ff8db8]">Selected creation</p>
 
             {project.description && (
               <p className="mt-4 text-lg text-muted">
