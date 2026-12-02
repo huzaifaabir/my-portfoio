@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
 
 @import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap");
 @import "tailwindcss";
@@ -1122,3 +1123,6 @@ body::after {
 @keyframes featured-showcase-marquee{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 11px))}}
 @media(max-width:640px){.featured-masonry-gallery{padding:6px 0 18px}.featured-masonry-track,.featured-masonry-set{gap:12px}.featured-masonry-item{width:min(78vw,340px);height:300px;border-radius:15px}.featured-masonry-image-stage{padding:10px}.featured-masonry-image-stage img{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}.featured-masonry-category{top:10px;left:10px;padding:6px 9px;font-size:8px}.featured-masonry-meta{padding:14px}.featured-masonry-meta strong{font-size:14px}.featured-masonry-meta small{font-size:9px}.featured-masonry-arrow{width:31px;height:31px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){.featured-masonry-track{animation:none;transform:none}.featured-masonry-gallery{overflow-x:auto;mask-image:none}.featured-masonry-item{transition:none}.featured-masonry-image-stage img,.featured-masonry-arrow,.featured-masonry-progress i{transition:none}}
+
+/* Selective handwritten display accent */
+.font-script{font-family:"Great Vibes",cursive;font-weight:400;letter-spacing:0;line-height:1.05;display:inline-block;color:#ff8db8;text-shadow:0 8px 30px rgba(236,67,130,.18)}
