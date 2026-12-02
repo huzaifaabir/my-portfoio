@@ -1,7 +1,7 @@
 
 import { Field, Input, Textarea } from '../Form.jsx';
 
-// Supported field types: text, textarea, range, select
+// Supported field types: text, date, textarea, range, select
 // Select options: [{ value, label }]
 // Set unique: true to prevent selecting the same option in multiple rows.
 
@@ -114,7 +114,15 @@ export default function ListEditor({
                   className={f.type === 'textarea' ? 'sm:col-span-2' : ''}
                 >
                   <Field label={f.label} htmlFor={id}>
-                    {f.type === 'textarea' ? (
+                    {f.type === 'date' ? (
+                      <Input
+                        id={id}
+                        type="date"
+                        disabled={disabled}
+                        value={item[f.key] ?? ''}
+                        onChange={(e) => update(index, f.key, e.target.value)}
+                      />
+                    ) : f.type === 'textarea' ? (
                       <Textarea
                         id={id}
                         rows={3}
