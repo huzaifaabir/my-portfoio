@@ -1,4 +1,5 @@
 
+import { Link } from 'react-router-dom';
 import { useSite } from '../../context/SiteContext.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { imageSrc } from '../../lib/api.js';
@@ -315,12 +316,15 @@ export default function About() {
                     <span className="grid h-12 w-12 place-items-center rounded-2xl border border-accent/20 bg-accent/[0.09] text-2xl text-[#ff8db8] transition duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">{service.icon || '✦'}</span>
                     <h3 className="mt-6 text-lg font-semibold tracking-tight">{service.title}</h3>
                     {service.description && <p className="mt-2 text-sm leading-6 text-muted">{service.description}</p>}
-                    <div className="mt-7 flex items-center gap-2 text-xs font-semibold tracking-wide text-accent">
-                      <span>View service</span><span className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
-                    </div>
+
                   </article>
                 </Reveal>
               ))}
+            </div>
+            <div className="mt-9 flex justify-center">
+              <Link to="/services" className="btn-primary inline-flex items-center gap-3">
+                View Pricing <span aria-hidden="true">↗</span>
+              </Link>
             </div>
           </div>
         </section>
