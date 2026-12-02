@@ -174,6 +174,8 @@ const sections = {
           company: str(e?.company, 120),
           companyUrl,
           role: str(e?.role, 120),
+          startDate: str(e?.startDate, 10),
+          endDate: str(e?.endDate, 10),
           startYear: str(e?.startYear, 10),
           endYear: str(e?.endYear, 20) || 'Present',
           description: str(e?.description, 600),
