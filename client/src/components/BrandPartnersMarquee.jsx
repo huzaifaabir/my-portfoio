@@ -16,7 +16,7 @@ export default function BrandPartnersMarquee() {
       <div className="container-x mb-6 text-center">
         <Reveal>
           <p className="eyebrow">Selected clients &amp; brands</p>
-          <h2 className="mt-2 text-xl font-semibold sm:text-2xl">Brands I’ve Worked With</h2>
+          <h2 className="mt-2 text-xl font-semibold sm:text-2xl">Brands I’ve <span className="font-script text-[1.5em] align-[-0.08em]">Worked With</span></h2>
         </Reveal>
       </div>
       <div className="brand-marquee">
