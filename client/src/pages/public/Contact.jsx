@@ -98,10 +98,10 @@ export default function Contact() {
     <div className="pt-28 sm:pt-32">
       <section className="container-x pb-20">
         <Reveal>
-          <p className="eyebrow"><span className="font-script mr-2 text-3xl normal-case tracking-normal">Say hello</span> / Contact</p>
+          <p className="eyebrow">Contact</p>
 
           <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">
-            Let us create <span className="font-script text-5xl font-normal text-[#ff8db8] sm:text-6xl">something</span> together
+            Let us create something together
           </h1>
 
           <p className="mt-4 max-w-2xl text-muted">
