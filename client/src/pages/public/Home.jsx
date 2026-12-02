@@ -111,61 +111,67 @@ function FloatingPhotoshopTools() {
   );
 }
 
-/* VERTICAL PARALLAX FEATURED IMAGE WALL */
+/* HORIZONTAL FEATURED PROJECT SHOWCASE */
 
-function FeaturedProjectCard({ project, index }) {
+function FeaturedProjectCard({ project, index, isClone = false }) {
   const images = useMemo(() => {
     const uploaded = Array.isArray(project.images) ? project.images.map((item) => imageSrc(item)).filter(Boolean) : [];
     return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
   }, [project]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [aspectRatio, setAspectRatio] = useState('4 / 3');
   useEffect(() => {
-    if (images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % images.length), 3000);
+    if (isClone || images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % images.length), 3600);
     return () => window.clearInterval(timer);
-  }, [images]);
+  }, [images, isClone]);
   if (!images.length) return null;
   return (
-    <Link to={`/projects/${project.id}`} className="featured-masonry-item" data-masonry-item style={{ '--masonry-index': index }} aria-label={`View ${project.title} project`}>
-      <span className="featured-masonry-image-stage" style={{ aspectRatio }}>
+    <Link
+      to={`/projects/${project.id}`}
+      className="featured-masonry-item"
+      aria-label={`View ${project.title} project`}
+      tabIndex={isClone ? -1 : undefined}
+    >
+      <span className="featured-masonry-image-stage">
         {images.map((src, imageIndex) => (
-          <img key={`${src}-${imageIndex}`} src={src} alt={`${project.title} — image ${imageIndex + 1}`} className={imageIndex === activeIndex ? 'is-active' : ''} loading={imageIndex < 2 ? 'eager' : 'lazy'} onLoad={(event) => { if (imageIndex === 0) setAspectRatio(`${event.currentTarget.naturalWidth} / ${event.currentTarget.naturalHeight}`); }} />
+          <img
+            key={`${src}-${imageIndex}`}
+            src={src}
+            alt={isClone ? '' : `${project.title} — image ${imageIndex + 1}`}
+            className={imageIndex === activeIndex ? 'is-active' : ''}
+            loading={imageIndex < 2 ? 'eager' : 'lazy'}
+          />
         ))}
       </span>
       <span className="featured-masonry-shade" />
       <span className="featured-masonry-category">{project.category || 'Selected work'}</span>
-      <span className="featured-masonry-meta"><span><strong>{project.title}</strong><small>{project.client || 'View project'}{images.length > 1 ? ` · ${String(activeIndex + 1).padStart(2, '0')} / ${String(images.length).padStart(2, '0')}` : ''}</small></span><span className="featured-masonry-arrow" aria-hidden="true">↗</span></span>
+      <span className="featured-masonry-meta">
+        <span>
+          <strong>{project.title}</strong>
+          <small>{project.client || 'View project'}{images.length > 1 ? ` · ${String(activeIndex + 1).padStart(2, '0')} / ${String(images.length).padStart(2, '0')}` : ''}</small>
+        </span>
+        <span className="featured-masonry-arrow" aria-hidden="true">↗</span>
+      </span>
       {images.length > 1 && <span className="featured-masonry-progress" aria-hidden="true"><i style={{ width: `${((activeIndex + 1) / images.length) * 100}%` }} /></span>}
     </Link>
   );
 }
 
 function FeaturedImageGallery({ projects }) {
-  const galleryRef = useRef(null);
-  const columns = useMemo(() => [0, 1, 2].map((columnIndex) => projects.filter((_, index) => index % 3 === columnIndex)), [projects]);
-  useEffect(() => {
-    const root = galleryRef.current;
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root?.querySelectorAll('[data-masonry-item]').forEach((item) => item.classList.add('is-visible'));
-      return undefined;
-    }
-    const items = root.querySelectorAll('[data-masonry-item]');
-    if (typeof IntersectionObserver === 'undefined') { items.forEach((item) => item.classList.add('is-visible')); return undefined; }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } });
-    }, { threshold: 0.04, rootMargin: '0px 0px 40px 0px' });
-    items.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, [projects]);
-  if (!projects.length) return null;
+  const visibleProjects = projects.filter((project) => imageSrc(project.image) || (Array.isArray(project.images) && project.images.some((item) => imageSrc(item))));
+  if (!visibleProjects.length) return null;
   return (
-    <div ref={galleryRef} className="featured-masonry-gallery">
-      {columns.map((items, columnIndex) => (
-        <div className="featured-masonry-column" key={columnIndex}>
-          {items.map((project, itemIndex) => <FeaturedProjectCard key={project.id} project={project} index={columnIndex + itemIndex * 3} />)}
+    <div className="featured-masonry-gallery" aria-label="Featured project showcase">
+      <div className="featured-masonry-track">
+        <div className="featured-masonry-set">
+          {visibleProjects.map((project, index) => <FeaturedProjectCard key={project.id} project={project} index={index} />)}
         </div>
-      ))}
+        {visibleProjects.length > 1 && (
+          <div className="featured-masonry-set" aria-hidden="true">
+            {visibleProjects.map((project, index) => <FeaturedProjectCard key={`clone-${project.id}`} project={project} index={index} isClone />)}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -201,7 +207,7 @@ export default function Home() {
   const featured = useMemo(() => {
     const list = projects.data?.items || [];
     const starred = list.filter((p) => p.featured);
-    return (starred.length ? starred : list).slice(0, 3);
+    return (starred.length ? starred : list);
   }, [projects.data]);
 
   if (loading) return <PageLoader />;
