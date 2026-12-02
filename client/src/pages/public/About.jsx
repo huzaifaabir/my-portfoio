@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useSite } from '../../context/SiteContext.jsx';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { imageSrc } from '../../lib/api.js';
+import { publicApi } from '../../lib/services.js';
+import { useAsync } from '../../hooks/useAsync.js';
 import Reveal from '../../components/Reveal.jsx';
 import SocialLinks from '../../components/SocialLinks.jsx';
 import { ErrorState, PageLoader } from '../../components/States.jsx';
@@ -26,13 +28,14 @@ export default function About() {
     about = {},
     skills = [],
     experience = [],
-    services = [],
     hero = {},
     contact = {},
     socials = [],
   } = profile;
 
   const photo = imageSrc(hero.image);
+  const { data: serviceData, loading: servicesLoading } = useAsync(() => publicApi.services(), []);
+  const serviceItems = serviceData?.items || [];
 
   const categories = [
     ...new Set(
@@ -298,7 +301,7 @@ export default function About() {
       )}
 
       {/* Services */}
-      {services.length > 0 && (
+      {serviceItems.length > 0 && (
         <section className="section relative overflow-hidden">
           <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-10 h-80 w-80 rounded-full bg-accent-2/10 blur-[110px]" />
           <div className="container-x relative">
@@ -309,18 +312,19 @@ export default function About() {
               </h2>
             </Reveal>
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((service, index) => (
+              {serviceItems.map((service, index) => (
                 <Reveal key={`${service.title}-${index}`} delay={index * 65}>
-                  <article className="group relative h-full overflow-hidden rounded-3xl border border-white/[0.09] bg-gradient-to-br from-white/[0.055] to-white/[0.015] p-6 transition duration-500 hover:-translate-y-2 hover:border-accent/40 hover:shadow-[0_24px_60px_rgba(0,0,0,.24)]">
+                  <Link to="/services" aria-label={`Explore ${service.title}`} className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.09] bg-gradient-to-br from-white/[0.055] to-white/[0.015] p-6 transition duration-500 hover:-translate-y-2 hover:border-accent/40 hover:shadow-[0_24px_60px_rgba(0,0,0,.24)]">
                     <span className="absolute right-5 top-4 text-xs tracking-[.18em] text-white/25">{String(index + 1).padStart(2, '0')}</span>
                     <span className="grid h-12 w-12 place-items-center rounded-2xl border border-accent/20 bg-accent/[0.09] text-2xl text-[#ff8db8] transition duration-500 group-hover:rotate-[-8deg] group-hover:scale-110">{service.icon || '✦'}</span>
                     <h3 className="mt-6 text-lg font-semibold tracking-tight">{service.title}</h3>
                     {service.description && <p className="mt-2 text-sm leading-6 text-muted">{service.description}</p>}
-
-                  </article>
+                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent transition group-hover:gap-3">Explore service <span aria-hidden="true">↗</span></span>
+                  </Link>
                 </Reveal>
               ))}
             </div>
+            {servicesLoading && <p className="mt-6 text-center text-sm text-muted">Loading services…</p>}
             <div className="mt-9 flex justify-center">
               <Link to="/services" className="btn-primary inline-flex items-center gap-3">
                 View Pricing <span aria-hidden="true">↗</span>
