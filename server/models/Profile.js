@@ -80,6 +80,8 @@ const profileSchema = new Schema(
           company: { type: String, maxlength: 120 },
           companyUrl: { type: String, default: '', maxlength: 600 },
           role: { type: String, maxlength: 120 },
+          startDate: { type: String, default: '', maxlength: 10 },
+          endDate: { type: String, default: '', maxlength: 10 },
           startYear: { type: String, maxlength: 10 },
           endYear: { type: String, default: 'Present', maxlength: 20 },
           description: { type: String, default: '', maxlength: 600 },
