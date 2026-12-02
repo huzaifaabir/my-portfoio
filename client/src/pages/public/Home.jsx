@@ -407,29 +407,23 @@ export default function Home() {
             </Reveal>
 
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {services.map((service, i) => {
-                const prices = (service.packages || []).map((pack) => Number(pack.price)).filter((price) => Number.isFinite(price) && price > 0);
-                const startingPrice = prices.length ? Math.min(...prices) : null;
-                return (
-                  <Reveal key={service.id || service.title} delay={i * 65}>
-                    <Link to="/services" className="home-service-card group">
-                      <span className="home-service-index">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
-                      <span className="home-service-symbol" aria-hidden="true">{service.icon || ['✳', '◈', '✦', '▧', '✺'][i % 5]}</span>
-                      <h3 className="mt-7 text-xl font-semibold tracking-tight">{service.title}</h3>
-                      {service.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{service.description}</p>}
-                      <div className="mt-auto flex items-end justify-between gap-3 pt-7">
-                        <span className="flex flex-col gap-1">
-                          {startingPrice !== null ? <><small className="text-[10px] uppercase tracking-[.16em] text-muted">Starting from</small><strong className="text-lg font-semibold">৳{new Intl.NumberFormat('en-BD').format(startingPrice)}</strong></> : <small className="text-xs text-muted">Custom pricing</small>}
-                        </span>
-                        <span className="home-service-arrow" aria-hidden="true">↗</span>
-                      </div>
-                    </Link>
-                  </Reveal>
-                );
-              })}
+              {services.map((service, i) => (
+                <Reveal key={service.id || service.title} delay={i * 65}>
+                  <Link to="/services" className="home-service-card group">
+                    <span className="home-service-index">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+                    <span className="home-service-symbol" aria-hidden="true">{service.icon || ['✳', '◈', '✦', '▧', '✺'][i % 5]}</span>
+                    <h3 className="mt-7 text-xl font-semibold tracking-tight">{service.title}</h3>
+                    {service.description && <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{service.description}</p>}
+                    <div className="mt-auto flex items-center justify-between gap-3 pt-7">
+                      <span className="text-sm font-semibold text-white transition-colors group-hover:text-accent">Explore service</span>
+                      <span className="home-service-arrow" aria-hidden="true">↗</span>
+                    </div>
+                  </Link>
+                </Reveal>
+              ))}
             </div>
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
-              <p className="text-xs text-muted">Hover over a service to explore. Select one to view packages.</p>
+              <p className="text-xs text-muted">Explore a service to view its packages and pricing.</p>
               <Link to="/services" className="btn-ghost btn-sm">Explore all services & pricing <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
