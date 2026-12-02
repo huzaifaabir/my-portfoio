@@ -50,20 +50,7 @@ const SECTIONS = [
     ],
     addLabel: 'Add experience',
     itemLabel: 'Position',
-  },
-  {
-    key: 'services',
-    title: 'Services',
-    text: 'What you offer to clients. Use an emoji as the icon.',
-    empty: { title: '', description: '', icon: '✦' },
-    fields: [
-      { key: 'icon', label: 'Icon (emoji)', placeholder: '🖼️', max: 20 },
-      { key: 'title', label: 'Service title', placeholder: 'Poster Design', max: 80 },
-      { key: 'description', label: 'Short description', type: 'textarea', placeholder: 'One or two sentences', max: 300 },
-    ],
-    addLabel: 'Add service',
-    itemLabel: 'Service',
-  },
+  }
 ];
 
 export default function ResumeEditor() {
@@ -80,7 +67,6 @@ export default function ResumeEditor() {
     setDrafts({
       skills: profile.skills || [],
       experience: profile.experience || [],
-      services: profile.services || [],
     });
     return null;
   }
