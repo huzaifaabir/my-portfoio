@@ -410,8 +410,10 @@ export default function PublicLayout() {
 
       <Navbar />
 
-      <main id="main">
-        <Outlet />
+      <main id="main" className="public-main">
+        <div key={pathname} className="public-route-transition">
+          <Outlet />
+        </div>
       </main>
 
       <Footer />
