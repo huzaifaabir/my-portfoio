@@ -294,7 +294,7 @@ export default function Home() {
                 <img
                   src={heroImage}
                   alt={hero.name}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover object-top grayscale"
                   fetchPriority="high"
                 />
               ) : (
