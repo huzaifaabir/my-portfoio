@@ -119,11 +119,29 @@ function FeaturedProjectCard({ project, index, isClone = false }) {
     return uploaded.length ? uploaded : [imageSrc(project.image)].filter(Boolean);
   }, [project]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const imageStageRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
   useEffect(() => {
-    if (isClone || images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const element = imageStageRef.current;
+    if (!element || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: '160px', threshold: 0.01 }
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isClone || !isVisible || images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const timer = window.setInterval(() => setActiveIndex((current) => (current + 1) % images.length), 3600);
     return () => window.clearInterval(timer);
-  }, [images, isClone]);
+  }, [images, isClone, isVisible]);
+
   if (!images.length) return null;
   return (
     <Link
@@ -132,17 +150,15 @@ function FeaturedProjectCard({ project, index, isClone = false }) {
       aria-label={`View ${project.title} project`}
       tabIndex={isClone ? -1 : undefined}
     >
-      <span className="featured-masonry-image-stage">
-        {images.map((src, imageIndex) => (
-          <img
-            key={`${src}-${imageIndex}`}
-            src={src}
-            alt={isClone ? '' : `${project.title} — image ${imageIndex + 1}`}
-            className={imageIndex === activeIndex ? 'is-active' : ''}
-            loading="lazy"
-            decoding="async"
-          />
-        ))}
+      <span className="featured-masonry-image-stage" ref={imageStageRef}>
+        <img
+          key={images[activeIndex]}
+          src={images[activeIndex]}
+          alt={isClone ? '' : `${project.title} — image ${activeIndex + 1}`}
+          className="is-active"
+          loading="lazy"
+          decoding="async"
+        />
       </span>
       <span className="featured-masonry-shade" />
       <span className="featured-masonry-category">{project.category || 'Selected work'}</span>
