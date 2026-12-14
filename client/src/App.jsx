@@ -1,29 +1,40 @@
 
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicLayout from './components/PublicLayout.jsx';
 import { RequirePermission, RequireStaff } from './components/RequireStaff.jsx';
-import Home from './pages/public/Home.jsx';
-import About from './pages/public/About.jsx';
-import Projects from './pages/public/Projects.jsx';
-import ProjectDetail from './pages/public/ProjectDetail.jsx';
-import Contact from './pages/public/Contact.jsx';
-import NotFound from './pages/public/NotFound.jsx';
-import Login from './pages/admin/Login.jsx';
-import AdminLayout from './pages/admin/AdminLayout.jsx';
-import Dashboard from './pages/admin/Dashboard.jsx';
-import ProfileEditor from './pages/admin/ProfileEditor.jsx';
-import ResumeEditor from './pages/admin/ResumeEditor.jsx';
-import ProjectsList from './pages/admin/ProjectsList.jsx';
-import ProjectEditor from './pages/admin/ProjectEditor.jsx';
-import Messages from './pages/admin/Messages.jsx';
-import Users from './pages/admin/Users.jsx';
-import Account from './pages/admin/Account.jsx';
-import BrandPartners from './pages/admin/BrandPartners.jsx';
-import Services from './pages/public/Services.jsx';
-import ServicesManager from './pages/admin/ServicesManager.jsx';
+
+const Home = lazy(() => import('./pages/public/Home.jsx'));
+const About = lazy(() => import('./pages/public/About.jsx'));
+const Projects = lazy(() => import('./pages/public/Projects.jsx'));
+const ProjectDetail = lazy(() => import('./pages/public/ProjectDetail.jsx'));
+const Contact = lazy(() => import('./pages/public/Contact.jsx'));
+const NotFound = lazy(() => import('./pages/public/NotFound.jsx'));
+const Services = lazy(() => import('./pages/public/Services.jsx'));
+const Login = lazy(() => import('./pages/admin/Login.jsx'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'));
+const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
+const ProfileEditor = lazy(() => import('./pages/admin/ProfileEditor.jsx'));
+const ResumeEditor = lazy(() => import('./pages/admin/ResumeEditor.jsx'));
+const ProjectsList = lazy(() => import('./pages/admin/ProjectsList.jsx'));
+const ProjectEditor = lazy(() => import('./pages/admin/ProjectEditor.jsx'));
+const Messages = lazy(() => import('./pages/admin/Messages.jsx'));
+const Users = lazy(() => import('./pages/admin/Users.jsx'));
+const Account = lazy(() => import('./pages/admin/Account.jsx'));
+const BrandPartners = lazy(() => import('./pages/admin/BrandPartners.jsx'));
+const ServicesManager = lazy(() => import('./pages/admin/ServicesManager.jsx'));
+
+function RouteLoading() {
+  return (
+    <div className="grid min-h-[45vh] place-items-center bg-bg px-5 text-sm text-muted" role="status">
+      Loading…
+    </div>
+  );
+}
 
 export default function App() {
   return (
+    <Suspense fallback={<RouteLoading />}>
     <Routes>
       {/* Public website */}
       <Route element={<PublicLayout />}>
@@ -87,5 +98,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }
