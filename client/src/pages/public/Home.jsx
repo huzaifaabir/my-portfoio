@@ -139,7 +139,8 @@ function FeaturedProjectCard({ project, index, isClone = false }) {
             src={src}
             alt={isClone ? '' : `${project.title} — image ${imageIndex + 1}`}
             className={imageIndex === activeIndex ? 'is-active' : ''}
-            loading={imageIndex < 2 ? 'eager' : 'lazy'}
+            loading="lazy"
+            decoding="async"
           />
         ))}
       </span>
@@ -340,11 +341,10 @@ export default function Home() {
                 src="/assets/video.mp4"
                 aria-label="Huzaifa Abir creative showreel"
                 controls
-                autoPlay
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
               >
                 Your browser does not support the video tag.
               </video>
