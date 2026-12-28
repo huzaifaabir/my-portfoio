@@ -64,9 +64,6 @@ export function SiteProvider({ children }) {
     refresh();
   }, [refresh]);
 
-  useEffect(() => {
-    updateBrowserIdentity();
-  }, []);
 
   const value = useMemo(
     () => ({
