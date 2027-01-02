@@ -20,7 +20,7 @@ export function useAsync(fn, deps = [], enabled = true) {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, version]);
+  }, [...deps, version, enabled]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
   const setData = useCallback((updater) => setState((s) => ({
