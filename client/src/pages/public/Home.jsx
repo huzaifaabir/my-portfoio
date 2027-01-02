@@ -196,8 +196,12 @@ function FeaturedImageGallery({ projects }) {
 
 export default function Home() {
   const { profile, loading, error, refresh } = useSite();
-  const projects = useAsync(() => publicApi.projects(), []);
-  const serviceCatalog = useAsync(() => publicApi.services(), []);
+  const [projectsVisible, setProjectsVisible] = useState(false);
+  const [servicesVisible, setServicesVisible] = useState(false);
+  const projectsSectionRef = useRef(null);
+  const servicesTriggerRef = useRef(null);
+  const projects = useAsync(() => publicApi.projects(), [], projectsVisible);
+  const serviceCatalog = useAsync(() => publicApi.services(), [], servicesVisible);
 
   useDocumentTitle('');
 
@@ -218,6 +222,24 @@ export default function Home() {
     );
 
     observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      setProjectsVisible(true);
+      setServicesVisible(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        if (entry.target === projectsSectionRef.current) setProjectsVisible(true);
+        if (entry.target === servicesTriggerRef.current) setServicesVisible(true);
+      });
+    }, { rootMargin: '500px 0px', threshold: 0.01 });
+    if (projectsSectionRef.current) observer.observe(projectsSectionRef.current);
+    if (servicesTriggerRef.current) observer.observe(servicesTriggerRef.current);
     return () => observer.disconnect();
   }, []);
 
@@ -326,49 +348,6 @@ export default function Home() {
 
       <BrandPartnersMarquee />
 
-      {/* CREATIVE SHOWREEL */}
-      <section className="section home-showreel-section relative overflow-hidden">
-        <style>{`
-          .home-showreel-frame{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:#08080d;box-shadow:0 30px 90px rgba(0,0,0,.35)}
-          .home-showreel-frame:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(236,67,130,.16),transparent 35%,transparent 70%,rgba(124,92,255,.13))}
-          .home-showreel-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#08080d}
-          .home-showreel-topline{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,.56);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
-          .home-showreel-topline:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 14px var(--color-accent)}
-          @media(max-width:640px){.home-showreel-frame{border-radius:18px}.home-showreel-video{aspect-ratio:16/9;object-fit:contain}}
-          @media(prefers-reduced-motion:reduce){.home-showreel-video{animation:none}}
-        `}</style>
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-1/3 h-80 w-80 rounded-full bg-accent/10 blur-[120px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 bottom-0 h-80 w-80 rounded-full bg-accent-2/10 blur-[120px]" />
-        <div className="container-x relative">
-          <Reveal>
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-              <div>
-                <p className="eyebrow">Behind the visuals</p>
-                <h2 className="mt-3 text-3xl font-bold sm:text-4xl">A little motion. <span>A lot of imagination.</span></h2>
-                <p className="mt-4 max-w-xl text-sm leading-7 text-muted sm:text-base">A glimpse into my creative world, where ideas turn into visuals.</p>
-              </div>
-              <span className="home-showreel-topline mb-1">Creative showreel</span>
-            </div>
-          </Reveal>
-          <Reveal delay={120}>
-            <div className="home-showreel-frame">
-              <video
-                className="home-showreel-video"
-                src="/assets/video.mp4"
-                aria-label="Huzaifa Abir creative showreel"
-                controls
-                muted
-                loop
-                playsInline
-                preload="none"
-              >
-                Your browser does not support the video tag.
-              </video>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ABOUT */}
 
       {(about.bio || about.highlights?.length > 0) && (
@@ -393,6 +372,7 @@ export default function Home() {
       )}
 
       {/* SERVICES */}
+      <div ref={servicesTriggerRef} aria-hidden="true" className="h-px" />
 
       {services.length > 0 && (
         <section className="section home-services-section relative overflow-hidden">
@@ -448,7 +428,7 @@ export default function Home() {
 
       {/* FEATURED WORK */}
 
-      <section className="section" id="work">
+      <section ref={projectsSectionRef} className="section" id="work">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <Reveal>
