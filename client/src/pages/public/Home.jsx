@@ -196,7 +196,7 @@ function FeaturedImageGallery({ projects }) {
 
 export default function Home() {
   const { profile, loading, error, refresh } = useSite();
-  const [projectsVisible, setProjectsVisible] = useState(false);
+  const [projectsVisible, setProjectsVisible] = useState(true);
   const [servicesVisible, setServicesVisible] = useState(false);
   const projectsSectionRef = useRef(null);
   const servicesTriggerRef = useRef(null);
