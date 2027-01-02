@@ -1,6 +1,4 @@
-import { auth } from '../firebase.js';
-
-// Empty in local dev (Vite proxy). Set VITE_API_URL to your deployed API in production.
+// Public pages do not need Firebase. Load it only for authenticated admin requests.
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 export class ApiError extends Error {
@@ -15,7 +13,9 @@ export class ApiError extends Error {
 // auth: true attaches the Firebase ID token. formData: send a multipart upload.
 export async function request(path, { method = 'GET', body, formData, auth: needsAuth = false } = {}) {
   const headers = {};
+
   if (needsAuth) {
+    const { auth } = await import('../firebase.js');
     const user = auth?.currentUser;
     if (!user) throw new ApiError('Please log in to continue.', 401);
     headers.Authorization = `Bearer ${await user.getIdToken()}`;
@@ -23,17 +23,30 @@ export async function request(path, { method = 'GET', body, formData, auth: need
 
   let payload;
   if (formData) {
-    payload = formData; // browser sets the multipart boundary itself
+    payload = formData;
   } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     payload = JSON.stringify(body);
   }
 
   let res;
-  try {
-    res = await fetch(`${BASE}/api${path}`, { method, headers, body: payload });
-  } catch {
-    throw new ApiError('Cannot reach the server. Check your internet connection and try again.', 0);
+  let lastError;
+  // A brief retry helps recover from transient network errors while the API wakes.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      res = await fetch(`${BASE}/api${path}`, { method, headers, body: payload });
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+      }
+    }
+  }
+
+  if (lastError) {
+    throw new ApiError('The portfolio server is temporarily unavailable. Please try again in a moment.', 0);
   }
 
   const data = await res.json().catch(() => ({}));
@@ -52,5 +65,5 @@ export const query = (params = {}) => {
   return s ? `?${s}` : '';
 };
 
-// Turns stored image URLs into displayable URLs. Uploaded files are absolute Firebase URLs already.
+// Turns stored image URLs into displayable URLs. Uploaded files are absolute URLs already.
 export const imageSrc = (image) => image?.url || '';
