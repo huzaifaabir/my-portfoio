@@ -24,7 +24,6 @@ function readCachedProfile() {
   }
 }
 
-// Keep website name and favicon fixed.
 function updateBrowserIdentity() {
   document.title = `${SITE_NAME} | Graphic Designer`;
 
@@ -46,8 +45,6 @@ function updateBrowserIdentity() {
   favicon.href = SITE_LOGO;
 }
 
-// Public profile renders immediately from the last successful visit,
-// then refreshes quietly in the background.
 export function SiteProvider({ children }) {
   const [profile, setProfile] = useState(readCachedProfile);
   const [loading, setLoading] = useState(() => !readCachedProfile());
@@ -64,14 +61,13 @@ export function SiteProvider({ children }) {
         // Storage can be unavailable or full; the live response still works.
       }
     } catch (err) {
-      // Keep the last known good profile instead of replacing the site with an error.
-      if (!profile) {
+      if (!readCachedProfile()) {
         setError(err.message || 'Could not load the portfolio content.');
       }
     } finally {
       setLoading(false);
     }
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     updateBrowserIdentity();
@@ -79,12 +75,7 @@ export function SiteProvider({ children }) {
   }, [refresh]);
 
   const value = useMemo(
-    () => ({
-      profile,
-      loading,
-      error,
-      refresh,
-    }),
+    () => ({ profile, loading, error, refresh }),
     [profile, loading, error, refresh]
   );
 
