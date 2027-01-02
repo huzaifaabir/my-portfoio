@@ -1,4 +1,3 @@
-
 // Load environment variables before importing application modules.
 const path = require('path');
 require('dotenv').config({
@@ -24,12 +23,27 @@ app.use(
   })
 );
 
-const origins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+const configuredOrigins = (process.env.CLIENT_ORIGIN || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
+const allowedOrigins = new Set([
+  ...configuredOrigins,
+  'https://designedbyhuzaifa.onrender.com',
+  'http://localhost:5173',
+]);
 
-app.use(cors({ origin: origins }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Non-browser requests have no Origin header.
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Origin is not allowed by CORS.'));
+    },
+  })
+);
 app.use(express.json({ limit: '100kb' }));
 
 app.use(
