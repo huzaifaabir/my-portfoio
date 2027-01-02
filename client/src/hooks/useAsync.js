@@ -2,11 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 
 // Loads data with loading / error / retry handling.
 // Usage: const { data, loading, error, reload } = useAsync(() => api.call(), [dep])
-export function useAsync(fn, deps = []) {
+export function useAsync(fn, deps = [], enabled = true) {
   const [state, setState] = useState({ data: null, loading: true, error: '' });
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (!enabled) {
+      setState((s) => ({ ...s, loading: false }));
+      return undefined;
+    }
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: '' }));
     fn()
