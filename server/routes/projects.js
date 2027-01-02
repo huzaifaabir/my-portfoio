@@ -7,6 +7,7 @@ const HttpError = require('../utils/httpError');
 const { withId, withIds } = require('../utils/serialize');
 
 const PUBLIC_FIELDS = '-__v -createdBy';
+const PUBLIC_LIST_FIELDS = 'title category description client clientUrl tags link images.url image.url featured order createdAt';
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Public: published projects only, optional ?category= and ?featured=true
@@ -15,7 +16,8 @@ router.get('/', async (req, res, next) => {
     const filter = { published: true };
     if (req.query.category) filter.category = { $regex: `^${escapeRegex(String(req.query.category).slice(0, 60))}$`, $options: 'i' };
     if (req.query.featured === 'true') filter.featured = true;
-    const items = await Project.find(filter).sort({ order: 1, createdAt: -1 }).select(PUBLIC_FIELDS).lean();
+    const items = await Project.find(filter).sort({ order: 1, createdAt: -1 }).select(PUBLIC_LIST_FIELDS).lean();
+    res.set('Cache-Control', 'public, max-age=20, stale-while-revalidate=45');
     res.json({ items: withIds(items) });
   } catch (err) {
     next(err);
