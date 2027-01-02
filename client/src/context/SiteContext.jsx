@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useCallback,
@@ -14,6 +13,16 @@ const SiteContext = createContext(null);
 
 const SITE_NAME = 'Designed By Huzaifa';
 const SITE_LOGO = '/assets/logo.png?v=2';
+const PROFILE_CACHE_KEY = 'designedbyhuzaifa:public-profile:v1';
+
+function readCachedProfile() {
+  try {
+    const value = localStorage.getItem(PROFILE_CACHE_KEY);
+    return value ? JSON.parse(value) : null;
+  } catch {
+    return null;
+  }
+}
 
 // Keep website name and favicon fixed.
 function updateBrowserIdentity() {
@@ -28,7 +37,6 @@ function updateBrowserIdentity() {
     document.head.appendChild(favicon);
   }
 
-  // Remove other favicon references that may override this one.
   document
     .querySelectorAll('link[rel~="icon"]:not(#site-favicon)')
     .forEach((icon) => icon.remove());
@@ -38,32 +46,37 @@ function updateBrowserIdentity() {
   favicon.href = SITE_LOGO;
 }
 
-// Loads public portfolio content.
-// Website identity is not taken from the API.
+// Public profile renders immediately from the last successful visit,
+// then refreshes quietly in the background.
 export function SiteProvider({ children }) {
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState(readCachedProfile);
+  const [loading, setLoading] = useState(() => !readCachedProfile());
   const [error, setError] = useState('');
 
   const refresh = useCallback(async () => {
-    setError('');
-
     try {
       const data = await publicApi.profile();
-
       setProfile(data);
+      setError('');
+      try {
+        localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(data));
+      } catch {
+        // Storage can be unavailable or full; the live response still works.
+      }
     } catch (err) {
-      setError(err.message || 'Could not load the portfolio content.');
+      // Keep the last known good profile instead of replacing the site with an error.
+      if (!profile) {
+        setError(err.message || 'Could not load the portfolio content.');
+      }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     updateBrowserIdentity();
     refresh();
   }, [refresh]);
-
 
   const value = useMemo(
     () => ({
